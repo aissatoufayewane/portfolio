@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { Playfair_Display, Poppins } from "next/font/google";
+import "./globals.css";
+
+// Police des titres (REGLES_DESIGN.md, section 3) : graisses 500 et 600, italique autorisé
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+// Police du texte : graisses 400 et 500 uniquement
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+// Provisoire : ces informations viendront du module SEO de l'Admin
+export const metadata: Metadata = {
+  title: "Aissatou FAYE",
+  description: "Portfolio d'Aissatou FAYE, référente digitale",
+};
+
+// Applique le thème clair/sombre avant l'affichage, pour éviter un flash de couleur
+const themeScript = `
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (saved === "dark" || (!saved && prefersDark)) {
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${playfair.variable} ${poppins.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-full flex flex-col">{children}</body>
+    </html>
+  );
+}

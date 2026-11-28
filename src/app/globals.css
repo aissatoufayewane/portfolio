@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Le mode sombre s'active avec la classe .dark sur <html> */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Pont entre nos variables CSS et Tailwind :
+ * chaque --color-xxx crée les classes bg-xxx, text-xxx, border-xxx…
+ * Toutes les valeurs viennent de REGLES_DESIGN.md (section 2).
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Polices (section 3) : chargées dans layout.tsx avec next/font */
+  --font-sans: var(--font-poppins);
+  --font-heading: var(--font-playfair);
+  --font-mono: ui-monospace, monospace;
+
+  /* Arrondis (section 5) : champs 12 px, cartes 16 px, boutons en pilule */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+}
+
+/* Mode clair */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f8f1f2;
+  --foreground: #2e1f23;
+  --card: #ffffff;
+  --card-foreground: #2e1f23;
+  --popover: #ffffff;
+  --popover-foreground: #2e1f23;
+
+  /* Couleur principale : bordeaux */
+  --primary: #7a2e3e;
+  --primary-foreground: #ffffff;
+
+  /* Couleur secondaire : rose poudré (fonds doux, badges) */
+  --secondary: #f1dae0;
+  --secondary-foreground: #7a2e3e;
+  --muted: #f1dae0;
+  --muted-foreground: #6e5a60;
+  --accent: #f1dae0;
+  --accent-foreground: #7a2e3e;
+
+  /* Couleur d'accent : liens, mots mis en valeur, focus */
+  --highlight: #a8475c;
+
+  /* Couleurs d'état */
+  --success: #2f7d5b;
+  --destructive: #b3261e;
+  --warning: #a15c07;
+
+  --border: #ebdce0;
+  --input: #ebdce0;
+  --ring: #a8475c;
+
+  --chart-1: #7a2e3e;
+  --chart-2: #a8475c;
+  --chart-3: #f1dae0;
+  --chart-4: #6e5a60;
+  --chart-5: #2e1f23;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2e1f23;
+  --sidebar-primary: #7a2e3e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1dae0;
+  --sidebar-accent-foreground: #7a2e3e;
+  --sidebar-border: #ebdce0;
+  --sidebar-ring: #a8475c;
+}
+
+/* Mode sombre : fond prune très foncé, accent éclairci pour le contraste */
+.dark {
+  --background: #1c1316;
+  --foreground: #f3e9eb;
+  --card: #2a1d21;
+  --card-foreground: #f3e9eb;
+  --popover: #2a1d21;
+  --popover-foreground: #f3e9eb;
+
+  --primary: #f3e9eb;
+  --primary-foreground: #1c1316;
+
+  --secondary: #3f2830;
+  --secondary-foreground: #f3e9eb;
+  --muted: #3f2830;
+  --muted-foreground: #bba5ab;
+  --accent: #3f2830;
+  --accent-foreground: #f3e9eb;
+
+  --highlight: #e39aaa;
+
+  --success: #6fcf97;
+  --destructive: #f2b8b5;
+  --warning: #f5c26b;
+
+  --border: #3a282d;
+  --input: #3a282d;
+  --ring: #e39aaa;
+
+  --chart-1: #e39aaa;
+  --chart-2: #f3e9eb;
+  --chart-3: #3f2830;
+  --chart-4: #bba5ab;
+  --chart-5: #f1dae0;
+
+  --sidebar: #2a1d21;
+  --sidebar-foreground: #f3e9eb;
+  --sidebar-primary: #f3e9eb;
+  --sidebar-primary-foreground: #1c1316;
+  --sidebar-accent: #3f2830;
+  --sidebar-accent-foreground: #f3e9eb;
+  --sidebar-border: #3a282d;
+  --sidebar-ring: #e39aaa;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  /* Texte courant : 16 px sur mobile, 18 px sur ordinateur, hauteur de ligne 1,6 */
+  body {
+    @apply bg-background text-foreground text-base leading-[1.6] lg:text-lg;
+  }
+
+  /* Titres : Playfair Display, hauteur de ligne 1,2 (section 3) */
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-medium leading-[1.2] text-foreground;
+  }
+
+  h1 {
+    @apply text-[2.25rem] lg:text-[3.5rem];
+  }
+
+  h2 {
+    @apply text-[1.75rem] lg:text-[2.5rem];
+  }
+
+  h3 {
+    @apply text-[1.25rem] lg:text-[1.5rem];
+  }
+
+  /* Liens : couleur d'accent */
+  a {
+    @apply text-highlight underline-offset-4;
+  }
+
+  /* Focus toujours visible au clavier (section 8) */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Respect de la préférence « réduire les animations » (section 7) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
