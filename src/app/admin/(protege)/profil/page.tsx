@@ -5,6 +5,9 @@ import { getProfilForAdmin } from "@/lib/data/admin";
 
 export const metadata: Metadata = { title: "Profil et Hero" };
 
+// Page de l'Admin : données lues en direct (session + base), la navigation peut attendre un instant (voulu).
+export const instant = false;
+
 // Module Profil et Hero : données lues avec la session admin (sans cache)
 export default async function ProfilPage() {
   const profil = await getProfilForAdmin();

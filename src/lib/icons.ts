@@ -45,6 +45,28 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+// Nom lisible de chaque icône (lu par les lecteurs d'écran dans le sélecteur de l'Admin)
+export const ICON_LABELS: Record<IconName, string> = {
+  accessibility: "Accessibilité",
+  "book-open": "Livre",
+  camera: "Appareil photo",
+  code: "Code",
+  globe: "Globe",
+  "graduation-cap": "Diplôme",
+  handshake: "Poignée de main",
+  languages: "Langues",
+  "layout-dashboard": "Interface",
+  lightbulb: "Ampoule",
+  megaphone: "Mégaphone",
+  palette: "Palette",
+  "pen-tool": "Plume",
+  sparkles: "Étincelles",
+  target: "Cible",
+  users: "Groupe",
+  video: "Caméra",
+  volleyball: "Ballon",
+};
+
 // Renvoie l'icône demandée, ou une icône neutre si la clé est inconnue
 export function getIcon(name: string): LucideIcon {
   return ICONS[name as IconName] ?? Sparkles;

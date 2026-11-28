@@ -37,6 +37,10 @@ function AdminLoading() {
   );
 }
 
+// Dans l'Admin, chaque page lit la session et la base EN DIRECT (jamais de cache) :
+// la navigation peut donc attendre un court instant, c'est voulu (option officielle de Next.js 16).
+export const instant = false;
+
 // La vérification lit les cookies de session : avec Next.js 16 (Cache Components),
 // elle doit se faire à l'intérieur d'un <Suspense>.
 export default function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {

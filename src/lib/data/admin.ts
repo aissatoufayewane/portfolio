@@ -32,6 +32,36 @@ export async function getProfilForAdmin() {
   };
 }
 
+export type AdminCentreInteret = { id: number; libelle_fr: string; libelle_en: string | null; icone: string; ordre: number };
+export type AdminLangue = {
+  id: number;
+  libelle_fr: string;
+  libelle_en: string | null;
+  niveau_fr: string;
+  niveau_en: string | null;
+  ordre: number;
+};
+
+// Données du module À propos
+export async function getAboutForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, profil, centres, langues] = await Promise.all([
+    supabase.from("sections").select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en").eq("cle", "a-propos").single(),
+    supabase.from("profil").select("presentation_fr, presentation_en").eq("id", 1).single(),
+    supabase.from("centres_interet").select("*").order("ordre").order("id"),
+    supabase.from("langues").select("*").order("ordre").order("id"),
+  ]);
+  const firstError = [section, profil, centres, langues].find((r) => r.error)?.error;
+  if (firstError) failure("module À propos", firstError);
+
+  return {
+    section: section.data as { titre_fr: string; titre_en: string | null; mot_en_valeur_fr: string | null; mot_en_valeur_en: string | null },
+    presentation: profil.data as { presentation_fr: string; presentation_en: string | null },
+    centres: (centres.data ?? []) as AdminCentreInteret[],
+    langues: (langues.data ?? []) as AdminLangue[],
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

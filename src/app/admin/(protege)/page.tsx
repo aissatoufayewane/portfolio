@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: "Tableau de bord",
 };
 
+// Page de l'Admin : données lues en direct (session + base), la navigation peut attendre un instant (voulu).
+export const instant = false;
+
 function StatCard({
   label,
   value,
