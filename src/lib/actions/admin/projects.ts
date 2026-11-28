@@ -8,7 +8,14 @@ import { SAVE_FAILED, emptyToNull, type AdminActionResult } from "@/lib/actions/
 import { runAdminAction } from "@/lib/actions/admin/run";
 import { deleteMediaByUrl, uploadImage } from "@/lib/storage";
 import { directionSchema, idSchema } from "@/lib/validations/about";
-import { etapeSchema, parseOutils, projetIdSchema, projetSchema } from "@/lib/validations/projects";
+import {
+  etapeSchema,
+  GALLERY_MAX_IMAGES,
+  galleryAltSchema,
+  parseOutils,
+  projetIdSchema,
+  projetSchema,
+} from "@/lib/validations/projects";
 import { skillsSectionSchema as sectionTextSchema } from "@/lib/validations/skills";
 
 const invalid = (error: z.ZodError): AdminActionResult => ({
@@ -226,5 +233,91 @@ export async function moveEtape(projetId: string, id: number, direction: "up" | 
     if (!moved) return SAVE_FAILED;
     refreshProjects();
     return { ok: true, message: "Ordre des étapes mis à jour." };
+  });
+}
+
+// --- Galerie d'images -------------------------------------------------------
+
+// Ajoute UNE image à la galerie (le navigateur envoie les images une par une : limite de 3 Mo par envoi)
+export async function addGalleryImage(projetId: string, formData: FormData): Promise<AdminActionResult> {
+  return runAdminAction("ajout image galerie", async (supabase) => {
+    const safeProjetId = projetIdSchema.parse(projetId);
+    const parsed = galleryAltSchema.safeParse({ alt_fr: formData.get("alt_fr") ?? "", alt_en: formData.get("alt_en") ?? "" });
+    if (!parsed.success) return invalid(parsed.error);
+
+    // Limite de 12 images, vérifiée aussi côté serveur
+    const { count } = await supabase
+      .from("projet_images")
+      .select("id", { count: "exact", head: true })
+      .eq("projet_id", safeProjetId);
+    if ((count ?? 0) >= GALLERY_MAX_IMAGES) {
+      return { ok: false, message: `La galerie est complète (${GALLERY_MAX_IMAGES} images maximum).` };
+    }
+
+    const file = formData.get("file");
+    if (!(file instanceof File)) return { ok: false, message: "Aucun fichier reçu." };
+    const upload = await uploadImage(supabase, file, "projets/galerie");
+    if (!upload.ok) return { ok: false, message: upload.message };
+
+    const { error } = await supabase.from("projet_images").insert({
+      projet_id: safeProjetId,
+      url: upload.url,
+      alt_fr: parsed.data.alt_fr,
+      alt_en: emptyToNull(parsed.data.alt_en),
+      ordre: await nextOrder(supabase, "projet_images", { column: "projet_id", value: safeProjetId }),
+    });
+    if (error) {
+      console.error("[Admin] Ajout image galerie", error);
+      await deleteMediaByUrl(supabase, upload.url); // pas de fichier orphelin
+      return SAVE_FAILED;
+    }
+    refreshProjects();
+    return { ok: true, message: "Image ajoutée." };
+  });
+}
+
+export async function updateGalleryAlt(projetId: string, id: number, input: unknown): Promise<AdminActionResult> {
+  return runAdminAction("texte alternatif galerie", async (supabase) => {
+    const parsed = galleryAltSchema.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+    const { error } = await supabase
+      .from("projet_images")
+      .update({ alt_fr: parsed.data.alt_fr, alt_en: emptyToNull(parsed.data.alt_en) })
+      .eq("id", idSchema.parse(id))
+      .eq("projet_id", projetIdSchema.parse(projetId));
+    if (error) return SAVE_FAILED;
+    refreshProjects();
+    return { ok: true, message: "Texte alternatif enregistré." };
+  });
+}
+
+// Supprime l'image de la galerie ET son fichier du stockage
+export async function deleteGalleryImage(projetId: string, id: number): Promise<AdminActionResult> {
+  return runAdminAction("suppression image galerie", async (supabase) => {
+    const safeId = idSchema.parse(id);
+    const safeProjetId = projetIdSchema.parse(projetId);
+    const { data: image } = await supabase
+      .from("projet_images")
+      .select("url")
+      .eq("id", safeId)
+      .eq("projet_id", safeProjetId)
+      .single();
+    const { error } = await supabase.from("projet_images").delete().eq("id", safeId).eq("projet_id", safeProjetId);
+    if (error) return SAVE_FAILED;
+    await deleteMediaByUrl(supabase, image?.url as string | undefined);
+    refreshProjects();
+    return { ok: true, message: "Image supprimée." };
+  });
+}
+
+export async function moveGalleryImage(projetId: string, id: number, direction: "up" | "down"): Promise<AdminActionResult> {
+  return runAdminAction("ordre galerie", async (supabase) => {
+    const moved = await moveRow(supabase, "projet_images", idSchema.parse(id), directionSchema.parse(direction), {
+      column: "projet_id",
+      value: projetIdSchema.parse(projetId),
+    });
+    if (!moved) return SAVE_FAILED;
+    refreshProjects();
+    return { ok: true, message: "Ordre de la galerie mis à jour." };
   });
 }

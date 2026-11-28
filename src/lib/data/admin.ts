@@ -182,16 +182,28 @@ export type AdminProjet = {
   publie: boolean;
   phare: boolean;
   projet_etapes: AdminEtape[];
+  projet_images: AdminImage[];
 };
+
+export type AdminImage = { id: number; url: string; alt_fr: string; alt_en: string | null; ordre: number };
 
 // Un projet complet avec ses étapes (ou null s'il n'existe pas)
 export async function getProjectForAdmin(id: string): Promise<AdminProjet | null> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("projets").select("*, projet_etapes(*)").eq("id", id).maybeSingle();
+  const { data, error } = await supabase
+    .from("projets")
+    .select("*, projet_etapes(*), projet_images(*)")
+    .eq("id", id)
+    .maybeSingle();
   if (error) failure("projet", error);
   if (!data) return null;
   const projet = data as AdminProjet;
-  return { ...projet, projet_etapes: [...projet.projet_etapes].sort((a, b) => a.ordre - b.ordre || a.id - b.id) };
+  const byOrder = (a: { ordre: number; id: number }, b: { ordre: number; id: number }) => a.ordre - b.ordre || a.id - b.id;
+  return {
+    ...projet,
+    projet_etapes: [...projet.projet_etapes].sort(byOrder),
+    projet_images: [...projet.projet_images].sort(byOrder),
+  };
 }
 
 // Nombre de messages non lus (badge du menu)

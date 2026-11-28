@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { EtapesManager } from "@/components/admin/projects/EtapesManager";
+import { GalleryManager } from "@/components/admin/projects/GalleryManager";
 import { ProjectForm } from "@/components/admin/projects/ProjectForm";
 import { getProjectForAdmin } from "@/lib/data/admin";
 import { projetIdSchema } from "@/lib/validations/projects";
@@ -58,6 +59,16 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
             Les étapes clés, numérotées dans l&apos;étude de cas. Chaque modification est enregistrée immédiatement.
           </p>
           <EtapesManager projectId={projet.id} etapes={projet.projet_etapes} />
+        </section>
+
+        <section aria-labelledby="bloc-galerie" className="rounded-xl border bg-card p-5 text-card-foreground sm:p-6">
+          <h2 id="bloc-galerie" className="mb-1 text-[1.25rem] lg:text-[1.375rem]">
+            Galerie
+          </h2>
+          <p className="mb-5 text-sm text-muted-foreground">
+            Les images affichées en bas de l&apos;étude de cas, dans cet ordre. Chaque image a besoin d&apos;un texte alternatif.
+          </p>
+          <GalleryManager projectId={projet.id} projectTitle={projet.titre_fr} images={projet.projet_images} />
         </section>
       </div>
     </>

@@ -63,3 +63,11 @@ export const etapeSchema = z.object({
 export type EtapeInput = z.infer<typeof etapeSchema>;
 
 export const projetIdSchema = z.uuid();
+
+// Galerie d'un projet (table projet_images)
+export const GALLERY_MAX_IMAGES = 12;
+export const galleryAltSchema = z.object({
+  alt_fr: requiredFr(150, "Le texte alternatif"),
+  alt_en: optionalText(150),
+});
+export type GalleryAltInput = z.infer<typeof galleryAltSchema>;

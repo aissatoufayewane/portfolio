@@ -80,6 +80,12 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 3 | Enregistrer avec un champ français obligatoire vide | Refusé, rien n'est enregistré | Erreur sous le champ, curseur placé sur le champ | ✅ |
 | 4 | Taille maximale d'une requête vers une Server Action | Limitée | 3 Mo (`serverActions.bodySizeLimit`) | ✅ |
 
+| 5 | Galerie : envoi de 4 fichiers dont un faux PNG (signature `.exe`) et une image de 3 Mo | Les 2 images valides passent, les 2 autres sont refusées sans bloquer l'envoi | Faux PNG refusé **par le serveur** (signature), image de 3 Mo refusée par le navigateur ; 2 images ajoutées | ✅ |
+| 6 | Suppression d'une image de la galerie | Fichier supprimé du stockage | Le fichier renvoie une erreur (400) après suppression, l'autre reste accessible | ✅ |
+| 7 | Suppression d'un projet avec des images | Fichiers supprimés du stockage | Le fichier restant renvoie une erreur (400) ; page du projet en 404 | ✅ |
+| 8 | Slug d'un projet déjà utilisé ou lien en `http://` | Refusés | « Cette adresse est déjà utilisée… » ; « L'adresse doit commencer par https:// » | ✅ |
+| 9 | Projet créé masqué | Invisible pour le public | Absent de l'accueil, page en 404 | ✅ |
+
 ## À compléter
 
 - Tests des modules suivants (étape 12)

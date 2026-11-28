@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,13 +77,19 @@ export function ReorderButtons({
   isLast,
   onMove,
   disabled,
+  orientation = "vertical",
 }: {
   itemLabel: string;
   isFirst: boolean;
   isLast: boolean;
   onMove: (direction: "up" | "down") => void;
   disabled?: boolean;
+  /** « horizontal » : flèches ← → (pour une grille d'images) */
+  orientation?: "vertical" | "horizontal";
 }) {
+  const horizontal = orientation === "horizontal";
+  const Before = horizontal ? ArrowLeft : ArrowUp;
+  const After = horizontal ? ArrowRight : ArrowDown;
   return (
     <div className="flex">
       <Button
@@ -91,18 +97,18 @@ export function ReorderButtons({
         size="icon"
         disabled={disabled || isFirst}
         onClick={() => onMove("up")}
-        aria-label={`Monter « ${itemLabel} »`}
+        aria-label={horizontal ? `Déplacer « ${itemLabel} » vers la gauche` : `Monter « ${itemLabel} »`}
       >
-        <ArrowUp aria-hidden="true" />
+        <Before aria-hidden="true" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
         disabled={disabled || isLast}
         onClick={() => onMove("down")}
-        aria-label={`Descendre « ${itemLabel} »`}
+        aria-label={horizontal ? `Déplacer « ${itemLabel} » vers la droite` : `Descendre « ${itemLabel} »`}
       >
-        <ArrowDown aria-hidden="true" />
+        <After aria-hidden="true" />
       </Button>
     </div>
   );
