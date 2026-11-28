@@ -245,6 +245,36 @@ export async function getExperiencesForAdmin() {
   };
 }
 
+export type AdminLienSocial = { id: number; reseau: string; url: string; icone: string; ordre: number };
+
+// Données du module Contact et réseaux
+export async function getContactForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, profil, liens] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en, intro_fr, intro_en")
+      .eq("cle", "contact")
+      .single(),
+    supabase.from("profil").select("email, whatsapp").eq("id", 1).single(),
+    supabase.from("liens_sociaux").select("*").order("ordre").order("id"),
+  ]);
+  const firstError = [section, profil, liens].find((r) => r.error)?.error;
+  if (firstError) failure("module Contact", firstError);
+  return {
+    section: section.data as {
+      titre_fr: string;
+      titre_en: string | null;
+      mot_en_valeur_fr: string | null;
+      mot_en_valeur_en: string | null;
+      intro_fr: string | null;
+      intro_en: string | null;
+    },
+    coordonnees: profil.data as { email: string; whatsapp: string },
+    liens: (liens.data ?? []) as AdminLienSocial[],
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();
