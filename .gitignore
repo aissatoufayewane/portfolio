@@ -1,0 +1,31 @@
+# Dépendances (réinstallées avec npm install)
+node_modules/
+
+# Fichiers générés par Next.js
+.next/
+out/
+build/
+
+# Secrets : ne JAMAIS envoyer sur GitHub
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# Vercel
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Journaux et fichiers système
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
