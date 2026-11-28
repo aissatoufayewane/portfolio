@@ -1,3 +1,4 @@
+import type { Apparence } from "@/lib/appearance";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -291,6 +292,18 @@ export async function getCvForAdmin() {
     size = (file?.metadata as { size?: number } | undefined)?.size ?? null;
   }
   return { cvUrl, uploadedAt, size, nom: data?.nom as string };
+}
+
+// Réglages actuels du module Apparence (lus en direct)
+export async function getApparenceForAdmin() {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("apparence")
+    .select("couleur_principale, police_titres, police_texte, theme_par_defaut")
+    .eq("id", 1)
+    .single();
+  if (error) failure("apparence", error);
+  return data as Apparence;
 }
 
 // Nombre de messages non lus (badge du menu)

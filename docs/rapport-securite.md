@@ -78,19 +78,19 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 1 | Envoyer un faux fichier image (signature d'un programme `.exe`, renommé `photo.jpg`, type déclaré `image/jpeg`) | Refusé par le serveur | « Format refusé : seules les images JPG, PNG ou WebP sont acceptées » (vérification des premiers octets du fichier) | ✅ |
 | 2 | Envoyer une image de 3 Mo | Refusée | « Image trop lourde (3.0 Mo) : 2 Mo maximum » ; refusée aussi côté serveur et par le bucket Supabase (2 Mo) | ✅ |
 | 3 | Enregistrer avec un champ français obligatoire vide | Refusé, rien n'est enregistré | Erreur sous le champ, curseur placé sur le champ | ✅ |
-| 4 | Taille maximale d'une requête vers une Server Action | Limitée | 3 Mo (`serverActions.bodySizeLimit`) | ✅ |
-
+| 4 | Taille maximale d'une requête vers une Server Action | Limitée | 4,5 Mo (`serverActions.bodySizeLimit`, limite de Vercel) | ✅ |
 | 5 | Galerie : envoi de 4 fichiers dont un faux PNG (signature `.exe`) et une image de 3 Mo | Les 2 images valides passent, les 2 autres sont refusées sans bloquer l'envoi | Faux PNG refusé **par le serveur** (signature), image de 3 Mo refusée par le navigateur ; 2 images ajoutées | ✅ |
 | 6 | Suppression d'une image de la galerie | Fichier supprimé du stockage | Le fichier renvoie une erreur (400) après suppression, l'autre reste accessible | ✅ |
 | 7 | Suppression d'un projet avec des images | Fichiers supprimés du stockage | Le fichier restant renvoie une erreur (400) ; page du projet en 404 | ✅ |
 | 8 | Slug d'un projet déjà utilisé ou lien en `http://` | Refusés | « Cette adresse est déjà utilisée… » ; « L'adresse doit commencer par https:// » | ✅ |
 | 9 | Projet créé masqué | Invisible pour le public | Absent de l'accueil, page en 404 | ✅ |
-
 | 10 | CV : faux PDF (texte renommé `.pdf`, type déclaré `application/pdf`) | Refusé par le serveur | « Format refusé : le fichier n'est pas un vrai PDF » (signature `%PDF-` absente) | ✅ |
 | 11 | CV de 5 Mo | Refusé | « Fichier trop lourd (5.0 Mo) : 4 Mo maximum » (navigateur), limite revérifiée par le serveur | ✅ |
 | 12 | Remplacement du CV | Ancien fichier supprimé du stockage | Ancien fichier en erreur (400), nouveau accessible | ✅ |
 | 13 | Retrait du CV | Bouton retiré du site, fichier supprimé | Bouton absent, fichier en erreur (400) | ✅ |
 | 14 | Données personnelles de tiers dans le CV (règle 7 du brief) | Rappel visible | Avertissement permanent dans le module CV | ✅ |
+| 15 | Apparence : appel direct de la Server Action (sans passer par le formulaire) avec `couleur_principale: "rouge"` et `police_titres: "comic-sans"` | Refusé par le serveur | « Ce choix n'est pas autorisé par les règles de design », erreur sur chaque champ ; rien n'est enregistré. La base refuse aussi ces valeurs (contrainte `CHECK`) | ✅ |
+| 16 | Apparence : même appel sans être connectée | Refusé | Redirection vers la connexion (307) par `proxy.ts` | ✅ |
 
 ## À compléter
 

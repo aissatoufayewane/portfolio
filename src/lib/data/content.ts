@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { APPARENCE_PAR_DEFAUT, type Apparence } from "@/lib/appearance";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // ---------------------------------------------------------------------------
@@ -168,6 +169,24 @@ export async function fetchLiensSociaux(): Promise<LienSocialRow[]> {
   const { data, error } = await createPublicClient().from("liens_sociaux").select("*").order("ordre");
   if (error) failure("liens_sociaux", error);
   return data as LienSocialRow[];
+}
+
+// Apparence du site (couleur, polices, thème par défaut). En cas d'erreur : réglages d'origine,
+// pour que le site s'affiche toujours (le design ne doit jamais bloquer la page).
+export async function fetchApparence(): Promise<Apparence> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.apparence);
+  const { data, error } = await createPublicClient()
+    .from("apparence")
+    .select("couleur_principale, police_titres, police_texte, theme_par_defaut")
+    .eq("id", 1)
+    .single();
+  if (error || !data) {
+    console.error("[Supabase] Lecture impossible de la table « apparence »", error);
+    return APPARENCE_PAR_DEFAUT;
+  }
+  return data as Apparence;
 }
 
 export async function fetchSeo(): Promise<SeoRow> {

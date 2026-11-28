@@ -37,10 +37,13 @@ Toutes les couleurs sont définies comme variables (tokens) dans Tailwind. **Auc
 
 - **Règle de contraste** : le texte doit rester lisible sur chaque fond. Toute association texte/fond respecte au minimum le niveau WCAG AA (4,5:1 pour le texte courant, 3:1 pour les grands titres et les icônes).
 - **Mode sombre** : ce n'est pas une inversion. Le fond est un prune très foncé (jamais du noir pur), l'accent est éclairci pour garder le contraste, et le bouton principal passe en clair sur fond sombre.
-- **Choix depuis l'Admin (module Apparence)** : seules ces 3 variantes de couleur principale sont autorisées, toutes vérifiées en contraste :
-  - Bordeaux `#7A2E3E` (par défaut)
-  - Prune `#5E2A4A`
-  - Framboise `#8E2C48`
+- **Choix depuis l'Admin (module Apparence)** : seules ces 3 variantes sont autorisées. Chacune définit la couleur principale, l'accent (mode clair) et l'accent éclairci (mode sombre) ; fonds, rose poudré et textes restent identiques. Contrastes vérifiés (WCAG AA) — teintes validées par Aissatou le 28/11/2026 :
+
+  | Variante | Principale (clair) | Accent (clair) | Accent (sombre) |
+  |---|---|---|---|
+  | Bordeaux (par défaut) | `#7A2E3E` | `#A8475C` (5,6:1) | `#E39AAA` (8,1:1) |
+  | Prune | `#5E2A4A` | `#8A4675` (5,8:1) | `#D9A1C7` (8,5:1) |
+  | Framboise | `#8E2C48` | `#B03A5E` (5,2:1) | `#F09AB2` (8,6:1) |
 
 ## 3. Typographie
 

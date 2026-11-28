@@ -84,7 +84,8 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
   return (
     <Section id="contact">
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <div>
+        {/* min-w-0 : la colonne peut rétrécir sur petit écran (l'adresse e-mail longue est alors coupée par « … ») */}
+        <div className="min-w-0">
           <Reveal>
             <h2 className="mb-4">{renderTitle(title, highlight)}</h2>
             <p className="mb-8 max-w-prose text-muted-foreground">{intro}</p>

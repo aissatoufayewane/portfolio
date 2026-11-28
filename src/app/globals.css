@@ -47,8 +47,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Polices (section 3) : chargées dans layout.tsx avec next/font */
-  --font-sans: var(--font-poppins);
-  --font-heading: var(--font-playfair);
+  /* --font-texte et --font-titres changent selon le choix du module Apparence (voir plus bas) */
+  --font-sans: var(--font-texte);
+  --font-heading: var(--font-titres);
   --font-mono: ui-monospace, monospace;
 
   /* Arrondis (section 5) : champs 12 px, cartes 16 px, boutons en pilule */
@@ -64,6 +65,10 @@
 /* Mode clair */
 :root {
   --radius: 0.75rem;
+
+  /* Polices d'origine (Playfair Display + Poppins) */
+  --font-titres: var(--font-playfair);
+  --font-texte: var(--font-poppins);
 
   --background: #f8f1f2;
   --foreground: #2e1f23;
@@ -157,6 +162,58 @@
   --sidebar-ring: #e39aaa;
 }
 
+/*
+ * Variantes du module Apparence (REGLES_DESIGN.md, section 2).
+ * La mise en page pose data-couleur, data-police-titres et data-police-texte sur <html>.
+ * Seules la couleur principale et l'accent changent : fonds, rose poudré et textes restent identiques.
+ * « :not(.dark) » : en mode sombre, le bouton principal reste rose très clair (#f3e9eb).
+ */
+html[data-couleur="prune"]:not(.dark) {
+  --primary: #5e2a4a;
+  --secondary-foreground: #5e2a4a;
+  --accent-foreground: #5e2a4a;
+  --highlight: #8a4675;
+  --ring: #8a4675;
+  --chart-1: #5e2a4a;
+  --chart-2: #8a4675;
+  --sidebar-primary: #5e2a4a;
+  --sidebar-accent-foreground: #5e2a4a;
+  --sidebar-ring: #8a4675;
+}
+html[data-couleur="prune"].dark {
+  --highlight: #d9a1c7;
+  --ring: #d9a1c7;
+  --chart-1: #d9a1c7;
+  --sidebar-ring: #d9a1c7;
+}
+
+html[data-couleur="framboise"]:not(.dark) {
+  --primary: #8e2c48;
+  --secondary-foreground: #8e2c48;
+  --accent-foreground: #8e2c48;
+  --highlight: #b03a5e;
+  --ring: #b03a5e;
+  --chart-1: #8e2c48;
+  --chart-2: #b03a5e;
+  --sidebar-primary: #8e2c48;
+  --sidebar-accent-foreground: #8e2c48;
+  --sidebar-ring: #b03a5e;
+}
+html[data-couleur="framboise"].dark {
+  --highlight: #f09ab2;
+  --ring: #f09ab2;
+  --chart-1: #f09ab2;
+  --sidebar-ring: #f09ab2;
+}
+
+/* Polices autorisées (REGLES_DESIGN.md, section 3) */
+html[data-police-titres="fraunces"] {
+  --font-titres: var(--font-fraunces);
+}
+html[data-police-texte="inter"] {
+  --font-texte: var(--font-inter);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -171,7 +228,7 @@
     @apply bg-background text-foreground text-base leading-[1.6] lg:text-lg;
   }
 
-  /* Titres : Playfair Display, hauteur de ligne 1,2 (section 3) */
+  /* Titres : police choisie dans l'Admin (Playfair Display par défaut), hauteur de ligne 1,2 (section 3) */
   h1,
   h2,
   h3 {

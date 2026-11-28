@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Poppins } from "next/font/google";
+import { Fraunces, Inter, Playfair_Display, Poppins } from "next/font/google";
+import { fetchApparence } from "@/lib/data/content";
 import { getSeoContent, getSiteIdentity } from "@/lib/data/site";
 import "./globals.css";
 
-// Police des titres (REGLES_DESIGN.md, section 3) : graisses 500 et 600, italique autorisé
+// Les 4 polices autorisées (REGLES_DESIGN.md, section 3). Le choix actif est fait dans l'Admin
+// (module Apparence). Le navigateur ne télécharge que les polices réellement utilisées ;
+// seules les polices d'origine sont préchargées (les alternatives se chargent à la demande).
+
+// Titres : graisses 500 et 600, italique autorisé
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
@@ -11,13 +16,28 @@ const playfair = Playfair_Display({
   style: ["normal", "italic"],
   display: "swap",
 });
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+});
 
-// Police du texte : graisses 400 et 500 uniquement
+// Texte : graisses 400 et 500 uniquement
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+});
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  preload: false,
 });
 
 // Titre, description et image de partage : lus dans la table « seo » (module SEO de l'Admin)
@@ -37,25 +57,35 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Applique le thème clair/sombre avant l'affichage, pour éviter un flash de couleur
-const themeScript = `
+// Applique le thème clair/sombre AVANT l'affichage, pour éviter un flash de couleur.
+// 1. le choix du visiteur (bouton lune/soleil) s'il existe ;
+// 2. sinon le thème par défaut choisi dans l'Admin (systeme / clair / sombre).
+function themeScript(defaultTheme: string) {
+  return `
 (function () {
   try {
     var saved = localStorage.getItem("theme");
+    var byDefault = ${JSON.stringify(defaultTheme)};
     var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    if (saved === "dark" || (!saved && prefersDark)) {
-      document.documentElement.classList.add("dark");
-    }
+    var dark = saved ? saved === "dark" : byDefault === "sombre" || (byDefault === "systeme" && prefersDark);
+    if (dark) document.documentElement.classList.add("dark");
   } catch (e) {}
 })();
 `;
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Réglages du module Apparence (couleur, polices, thème par défaut), mis en cache
+  const apparence = await fetchApparence();
+
   return (
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${playfair.variable} ${poppins.variable} h-full antialiased`}
+      data-couleur={apparence.couleur_principale}
+      data-police-titres={apparence.police_titres}
+      data-police-texte={apparence.police_texte}
+      className={`${playfair.variable} ${fraunces.variable} ${poppins.variable} ${inter.variable} h-full antialiased`}
     >
       <head>
         {/* Recommandation de la doc Next.js : le script ne s'exécute qu'au chargement de la page
@@ -63,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: themeScript }}
+          dangerouslySetInnerHTML={{ __html: themeScript(apparence.theme_par_defaut) }}
         />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
