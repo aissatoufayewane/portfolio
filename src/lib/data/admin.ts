@@ -324,6 +324,41 @@ export async function getApparenceForAdmin() {
   return data as Apparence;
 }
 
+export type MessageFilter = "tous" | "non-lus" | "lus";
+export type AdminMessage = { id: number; nom: string; email: string; message: string; envoye_le: string; lu: boolean };
+export const MESSAGES_PER_PAGE = 20;
+
+// Messages du module Messages : filtre, page, et nombre de messages par catégorie
+export async function getMessagesForAdmin(filter: MessageFilter, page: number) {
+  const supabase = await createServerSupabase();
+  const count = { count: "exact" as const, head: true };
+  const from = (page - 1) * MESSAGES_PER_PAGE;
+
+  let query = supabase
+    .from("messages")
+    .select("id, nom, email, message, envoye_le, lu", { count: "exact" })
+    .order("envoye_le", { ascending: false })
+    .range(from, from + MESSAGES_PER_PAGE - 1);
+  if (filter === "non-lus") query = query.eq("lu", false);
+  if (filter === "lus") query = query.eq("lu", true);
+
+  const [list, total, unread] = await Promise.all([
+    query,
+    supabase.from("messages").select("id", count),
+    supabase.from("messages").select("id", count).eq("lu", false),
+  ]);
+  const firstError = [list, total, unread].find((r) => r.error)?.error;
+  if (firstError) failure("messages", firstError);
+
+  const all = total.count ?? 0;
+  const nonLus = unread.count ?? 0;
+  return {
+    messages: (list.data ?? []) as AdminMessage[],
+    filteredCount: list.count ?? 0,
+    counts: { tous: all, "non-lus": nonLus, lus: all - nonLus } satisfies Record<MessageFilter, number>,
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

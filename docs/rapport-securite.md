@@ -95,6 +95,10 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 18 | SEO : faux fichier image (signature `.exe`, nommé `partage.png`, type `image/png`) | Refusé par le serveur | Le navigateur le laisse passer (il ne voit que le type déclaré) ; le serveur le refuse en lisant les premiers octets | ✅ |
 | 19 | SEO : retrait de l'image de partage | Fichier supprimé du stockage, balise retirée | Ancienne image en erreur (400), balise `og:image` absente de la page | ✅ |
 | 20 | `robots.txt` et plan du site | `/admin` exclu, projets masqués absents | `Disallow: /admin` ; `sitemap.xml` = accueil + 7 projets publiés, le projet masqué n'y figure pas. (robots.txt n'est qu'une consigne : l'Admin reste protégé par la connexion) | ✅ |
+| 21 | Messages : message envoyé avec `<script>alert(1)</script><img src=x onerror=alert(2)>` (injection de code, « XSS ») | Affiché comme du texte, rien ne s'exécute | Texte visible tel quel dans l'Admin ; aucune balise `script` ni `img` créée dans la page (React échappe le texte) | ✅ |
+| 22 | Messages : lecture et modification avec la clé publique (API Supabase, sans session) | Refusées | Lecture : 401 ; modification d'un message de test : 401 (droit `select` retiré au public + RLS) | ✅ |
+| 23 | Messages : suppression d'un message de test sans être connectée (appel direct de la Server Action) | Refusée | Redirection vers la connexion (307) par `proxy.ts` ; le message est toujours là | ✅ |
+| 24 | Messages : suppression depuis l'Admin | Confirmation obligatoire | Fenêtre « La suppression est définitive : le message ne pourra pas être récupéré. » avant toute suppression | ✅ |
 
 ## À compléter
 
