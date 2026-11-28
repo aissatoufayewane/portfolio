@@ -11,6 +11,27 @@ function failure(what: string, error: unknown): never {
   throw new Error("Les données de l'administration sont momentanément indisponibles.");
 }
 
+// Profil complet, pour le module Profil et Hero
+export async function getProfilForAdmin() {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("profil").select("*").eq("id", 1).single();
+  if (error) failure("profil", error);
+  return data as {
+    nom: string;
+    titre_fr: string;
+    titre_en: string | null;
+    accroche_fr: string;
+    accroche_en: string | null;
+    mot_en_valeur_fr: string | null;
+    mot_en_valeur_en: string | null;
+    intro_fr: string;
+    intro_en: string | null;
+    photo_url: string | null;
+    photo_alt_fr: string;
+    photo_alt_en: string | null;
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

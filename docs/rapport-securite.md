@@ -68,7 +68,19 @@ Protection en trois verrous indépendants (défense en profondeur) :
 | 9 | Déconnexion puis retour sur `/admin` | Redirection vers la connexion | Réussie, testée par Aissatou | ✅ |
 | 10 | Inscriptions publiques | Désactivées | Option « Allow new users to sign up » désactivée dans Supabase | ✅ |
 
+## 6. Modules de l'Admin et envoi de fichiers (étape 12)
+
+Chaque Server Action de l'Admin commence par `requireAdmin()` (verrou n°4) : une Server Action est une adresse publique,
+elle revérifie donc la session et le rôle `admin` avant toute écriture. La RLS vérifie ensuite une dernière fois.
+
+| # | Test | Attendu | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | Envoyer un faux fichier image (signature d'un programme `.exe`, renommé `photo.jpg`, type déclaré `image/jpeg`) | Refusé par le serveur | « Format refusé : seules les images JPG, PNG ou WebP sont acceptées » (vérification des premiers octets du fichier) | ✅ |
+| 2 | Envoyer une image de 3 Mo | Refusée | « Image trop lourde (3.0 Mo) : 2 Mo maximum » ; refusée aussi côté serveur et par le bucket Supabase (2 Mo) | ✅ |
+| 3 | Enregistrer avec un champ français obligatoire vide | Refusé, rien n'est enregistré | Erreur sous le champ, curseur placé sur le champ | ✅ |
+| 4 | Taille maximale d'une requête vers une Server Action | Limitée | 3 Mo (`serverActions.bodySizeLimit`) | ✅ |
+
 ## À compléter
 
-- Envoi d'un fichier interdit dans l'Admin (étape 12)
+- Tests des modules suivants (étape 12)
 - Vérification qu'aucune clé n'apparaît sur GitHub ni dans le navigateur (étape 13)

@@ -1,9 +1,36 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { ProfilForm } from "@/components/admin/ProfilForm";
+import { getProfilForAdmin } from "@/lib/data/admin";
 
 export const metadata: Metadata = { title: "Profil et Hero" };
 
-// PROVISOIRE (étape 11) : ce module sera construit à l'étape 12
-export default function Page() {
-  return <ModulePlaceholder href="/admin/profil" />;
+// Module Profil et Hero : données lues avec la session admin (sans cache)
+export default async function ProfilPage() {
+  const profil = await getProfilForAdmin();
+
+  return (
+    <>
+      <AdminPageHeader
+        title="Profil et Hero"
+        description="Ce qui s'affiche en haut de votre site : votre nom, votre titre, votre accroche et votre photo."
+      />
+      <ProfilForm
+        photoUrl={profil.photo_url}
+        initial={{
+          nom: profil.nom,
+          titre_fr: profil.titre_fr,
+          titre_en: profil.titre_en ?? "",
+          accroche_fr: profil.accroche_fr,
+          accroche_en: profil.accroche_en ?? "",
+          mot_en_valeur_fr: profil.mot_en_valeur_fr ?? "",
+          mot_en_valeur_en: profil.mot_en_valeur_en ?? "",
+          intro_fr: profil.intro_fr,
+          intro_en: profil.intro_en ?? "",
+          photo_alt_fr: profil.photo_alt_fr,
+          photo_alt_en: profil.photo_alt_en ?? "",
+        }}
+      />
+    </>
+  );
 }
