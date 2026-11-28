@@ -294,6 +294,24 @@ export async function getCvForAdmin() {
   return { cvUrl, uploadedAt, size, nom: data?.nom as string };
 }
 
+// Réglages actuels du module SEO (lus en direct)
+export async function getSeoForAdmin() {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("seo")
+    .select("titre_fr, titre_en, description_fr, description_en, image_partage_url")
+    .eq("id", 1)
+    .single();
+  if (error) failure("SEO", error);
+  return data as {
+    titre_fr: string;
+    titre_en: string | null;
+    description_fr: string;
+    description_en: string | null;
+    image_partage_url: string | null;
+  };
+}
+
 // Réglages actuels du module Apparence (lus en direct)
 export async function getApparenceForAdmin() {
   const supabase = await createServerSupabase();

@@ -139,6 +139,7 @@ function toProjectSummary(projet: ProjetRow, locale: Locale): ProjectSummary {
     published: projet.publie,
     featured: projet.phare,
     order: projet.ordre,
+    updatedAt: projet.modifie_le,
     caseStudy: hasCaseStudy
       ? {
           context: pick(projet, "contexte", locale),

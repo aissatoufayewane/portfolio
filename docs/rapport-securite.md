@@ -91,6 +91,10 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 14 | Données personnelles de tiers dans le CV (règle 7 du brief) | Rappel visible | Avertissement permanent dans le module CV | ✅ |
 | 15 | Apparence : appel direct de la Server Action (sans passer par le formulaire) avec `couleur_principale: "rouge"` et `police_titres: "comic-sans"` | Refusé par le serveur | « Ce choix n'est pas autorisé par les règles de design », erreur sur chaque champ ; rien n'est enregistré. La base refuse aussi ces valeurs (contrainte `CHECK`) | ✅ |
 | 16 | Apparence : même appel sans être connectée | Refusé | Redirection vers la connexion (307) par `proxy.ts` | ✅ |
+| 17 | SEO : titre de 75 caractères (limite 70) | Refusé | Formulaire : « 70 caractères maximum », curseur placé sur le champ. Appel direct au serveur (titre 75, description 200) : refusé avec une erreur par champ. La base impose aussi ces limites (`CHECK`) | ✅ |
+| 18 | SEO : faux fichier image (signature `.exe`, nommé `partage.png`, type `image/png`) | Refusé par le serveur | Le navigateur le laisse passer (il ne voit que le type déclaré) ; le serveur le refuse en lisant les premiers octets | ✅ |
+| 19 | SEO : retrait de l'image de partage | Fichier supprimé du stockage, balise retirée | Ancienne image en erreur (400), balise `og:image` absente de la page | ✅ |
+| 20 | `robots.txt` et plan du site | `/admin` exclu, projets masqués absents | `Disallow: /admin` ; `sitemap.xml` = accueil + 7 projets publiés, le projet masqué n'y figure pas. (robots.txt n'est qu'une consigne : l'Admin reste protégé par la connexion) | ✅ |
 
 ## À compléter
 

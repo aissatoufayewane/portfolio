@@ -33,9 +33,21 @@ export async function generateMetadata({ params }: PageProps<"/projets/[slug]">)
   const { slug } = await params;
   const project = await getPublishedProjectBySlug(slug);
   if (!project) return { title: "Page introuvable" };
+  const path = `/projets/${project.slug}`;
   return {
     title: project.title, // complété par le modèle « %s · nom » défini dans layout.tsx
     description: project.shortDescription,
+    // Adresse officielle de la page (évite que Google la compte en double)
+    alternates: { canonical: path },
+    // Partage : l'image de couverture du projet remplace l'image générale du site
+    openGraph: {
+      title: project.title,
+      description: project.shortDescription,
+      type: "article",
+      locale: "fr_FR",
+      url: path,
+      ...(project.coverUrl ? { images: [{ url: project.coverUrl, alt: project.coverAlt }] } : {}),
+    },
   };
 }
 

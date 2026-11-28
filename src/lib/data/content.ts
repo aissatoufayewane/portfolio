@@ -61,6 +61,7 @@ export type ProjetRow = {
   publie: boolean;
   phare: boolean;
   ordre: number;
+  modifie_le: string;
   projet_etapes: ProjetEtapeRow[];
   projet_images: ProjetImageRow[];
 } & Bilingual<"titre" | "domaine" | "description_courte" | "image_couverture_alt"> &

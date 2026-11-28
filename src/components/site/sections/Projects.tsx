@@ -25,6 +25,8 @@ export type ProjectSummary = {
   published: boolean;
   featured: boolean;
   order: number;
+  /** Date de dernière modification (plan du site) */
+  updatedAt?: string;
   caseStudy?: CaseStudy;
 };
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter, Playfair_Display, Poppins } from "next/font/google";
 import { fetchApparence } from "@/lib/data/content";
 import { getSeoContent, getSiteIdentity } from "@/lib/data/site";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 // Les 4 polices autorisées (REGLES_DESIGN.md, section 3). Le choix actif est fait dans l'Admin
@@ -44,14 +45,19 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, identity] = await Promise.all([getSeoContent(), getSiteIdentity()]);
   return {
+    // Adresse du site : transforme les chemins (/projets/…) en adresses complètes pour Google et les réseaux
+    metadataBase: new URL(getSiteUrl()),
     // « template » : les autres pages affichent « Titre de la page · Nom »
     title: { default: seo.title, template: `%s · ${identity.name}` },
     description: seo.description,
+    alternates: { canonical: "/" },
     openGraph: {
       title: seo.title,
       description: seo.description,
       type: "website",
       locale: "fr_FR",
+      url: "/",
+      siteName: identity.name,
       ...(seo.imageUrl ? { images: [{ url: seo.imageUrl }] } : {}),
     },
   };
