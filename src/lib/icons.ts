@@ -1,0 +1,51 @@
+import {
+  Accessibility,
+  BookOpen,
+  Camera,
+  Code,
+  Globe,
+  GraduationCap,
+  Handshake,
+  Languages,
+  LayoutDashboard,
+  Lightbulb,
+  Megaphone,
+  Palette,
+  PenTool,
+  Sparkles,
+  Target,
+  Users,
+  Video,
+  Volleyball,
+  type LucideIcon,
+} from "lucide-react";
+
+// Liste fermée des icônes autorisées (REGLES_DESIGN.md, section 6 : bibliothèque unique Lucide).
+// La base de données stockera seulement la clé (ex. : "globe"), et l'Admin proposera cette liste.
+export const ICONS = {
+  accessibility: Accessibility,
+  "book-open": BookOpen,
+  camera: Camera,
+  code: Code,
+  globe: Globe,
+  "graduation-cap": GraduationCap,
+  handshake: Handshake,
+  languages: Languages,
+  "layout-dashboard": LayoutDashboard,
+  lightbulb: Lightbulb,
+  megaphone: Megaphone,
+  palette: Palette,
+  "pen-tool": PenTool,
+  sparkles: Sparkles,
+  target: Target,
+  users: Users,
+  video: Video,
+  volleyball: Volleyball,
+} satisfies Record<string, LucideIcon>;
+
+export type IconName = keyof typeof ICONS;
+
+// Renvoie l'icône demandée, ou une icône neutre si la clé est inconnue
+export function getIcon(name: string): LucideIcon {
+  return ICONS[name as IconName] ?? Sparkles;
+}

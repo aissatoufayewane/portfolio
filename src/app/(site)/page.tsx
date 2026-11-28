@@ -1,6 +1,31 @@
 import { ProjectCard, type ProjectCardProps } from "@/components/site/ProjectCard";
 import { Section } from "@/components/site/Section";
+import { About, type AboutProps } from "@/components/site/sections/About";
 import { Hero, type HeroProps } from "@/components/site/sections/Hero";
+
+// PROVISOIRE : ce contenu viendra de la base (profil, parcours, centres d'intérêt), via l'Admin
+const ABOUT_CONTENT: AboutProps = {
+  title: "À propos de moi",
+  highlight: "moi",
+  presentation:
+    "Référente digitale en formation à Orange Digital Center, je fais le lien entre les besoins des entreprises et les solutions numériques. Mon atout : une double culture, technique grâce à ma formation en réseaux et télécommunications, et humaine grâce à plusieurs années de relation client. Je structure les projets, je conçois des interfaces et je crée des contenus audiovisuels, toujours à l'écoute des utilisateurs.",
+  journey: [
+    { label: "Réseaux et télécommunications", place: "Licence et Master, ISI Dakar", dates: "2012 – 2017" },
+    { label: "Relation client", place: "Sonatel, puis Wave Digital Finance", dates: "2018 – 2026" },
+    { label: "Référente digitale", place: "Orange Digital Center", dates: "2026" },
+  ],
+  interests: [
+    { label: "Inclusion numérique", icon: "globe" },
+    { label: "Mentorat et formation continue", icon: "graduation-cap" },
+    { label: "Leadership collaboratif", icon: "users" },
+    { label: "Lecture", icon: "book-open" },
+    { label: "Sports collectifs", icon: "volleyball" },
+  ],
+  languages: [
+    { label: "Français", level: "Courant" },
+    { label: "Anglais", level: "Intermédiaire" },
+  ],
+};
 
 // PROVISOIRE : ce contenu viendra de la table « profil » (module Profil et Hero de l'Admin)
 const HERO_CONTENT: HeroProps = {
@@ -48,6 +73,7 @@ export default function HomePage() {
   return (
     <>
       <Hero {...HERO_CONTENT} />
+      <About {...ABOUT_CONTENT} />
 
       <Section id="projets" className="bg-card/40">
         <h2 className="mb-10">Projets sélectionnés</h2>
