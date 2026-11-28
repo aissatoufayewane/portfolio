@@ -206,6 +206,45 @@ export async function getProjectForAdmin(id: string): Promise<AdminProjet | null
   };
 }
 
+export type AdminExperience = {
+  id: number;
+  type: "experience" | "formation";
+  intitule_fr: string;
+  intitule_en: string | null;
+  organisation: string;
+  date_debut: string;
+  date_fin: string | null;
+  description_fr: string | null;
+  description_en: string | null;
+  ordre: number;
+};
+
+// Données du module Expériences et formations, triées comme sur le site (la plus récente d'abord)
+export async function getExperiencesForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, experiences] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en, intro_fr, intro_en")
+      .eq("cle", "parcours")
+      .single(),
+    supabase.from("experiences").select("*").order("date_debut", { ascending: false }).order("ordre"),
+  ]);
+  const firstError = [section, experiences].find((r) => r.error)?.error;
+  if (firstError) failure("module Expériences", firstError);
+  return {
+    section: section.data as {
+      titre_fr: string;
+      titre_en: string | null;
+      mot_en_valeur_fr: string | null;
+      mot_en_valeur_en: string | null;
+      intro_fr: string | null;
+      intro_en: string | null;
+    },
+    experiences: (experiences.data ?? []) as AdminExperience[],
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();
