@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { hasAdminRole } from "@/lib/auth/admin";
+import { getUnreadMessagesCount } from "@/lib/data/admin";
+import { getSiteIdentity } from "@/lib/data/site";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 // VERROU N°2 : même si le proxy était contourné, chaque page protégée
@@ -15,12 +18,18 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
     redirect("/admin/login");
   }
 
-  return <>{children}</>;
+  const [identity, unreadMessages] = await Promise.all([getSiteIdentity(), getUnreadMessagesCount()]);
+
+  return (
+    <AdminShell siteName={identity.name} unreadMessages={unreadMessages}>
+      {children}
+    </AdminShell>
+  );
 }
 
 function AdminLoading() {
   return (
-    <div role="status" className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
+    <div role="status" className="flex min-h-screen flex-1 items-center justify-center gap-2 text-muted-foreground">
       <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
       Chargement…
     </div>

@@ -64,8 +64,11 @@ Protection en trois verrous indépendants (défense en profondeur) :
 | 6 | Essais répétés de mots de passe | Bloqués | Limitation automatique de Supabase Auth (message « Trop de tentatives ») | ✅ intégré |
 | 7 | Mot de passe dans le code ou sur GitHub | Jamais | Aucun ; le rôle est donné par un script SQL sans mot de passe | ✅ |
 
+| 8 | Connexion réelle de l'administratrice (local et en ligne) | Accès à `/admin` | Réussie, testée par Aissatou | ✅ |
+| 9 | Déconnexion puis retour sur `/admin` | Redirection vers la connexion | Réussie, testée par Aissatou | ✅ |
+| 10 | Inscriptions publiques | Désactivées | Option « Allow new users to sign up » désactivée dans Supabase | ✅ |
+
 ## À compléter
 
-- Connexion réelle de l'administratrice et déconnexion (après création du compte)
 - Envoi d'un fichier interdit dans l'Admin (étape 12)
 - Vérification qu'aucune clé n'apparaît sur GitHub ni dans le navigateur (étape 13)

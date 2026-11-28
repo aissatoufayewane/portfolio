@@ -1,0 +1,62 @@
+import { createServerSupabase } from "@/lib/supabase/server";
+
+// ---------------------------------------------------------------------------
+// Données de l'Admin : lues avec la SESSION de l'administratrice (cookies),
+// jamais mises en cache. La RLS autorise le rôle admin à voir aussi
+// les projets masqués et les messages, ce qu'un visiteur ne peut jamais voir.
+// ---------------------------------------------------------------------------
+
+function failure(what: string, error: unknown): never {
+  console.error(`[Admin] Lecture impossible : ${what}`, error);
+  throw new Error("Les données de l'administration sont momentanément indisponibles.");
+}
+
+// Nombre de messages non lus (badge du menu)
+export async function getUnreadMessagesCount(): Promise<number> {
+  const supabase = await createServerSupabase();
+  const { count, error } = await supabase
+    .from("messages")
+    .select("id", { count: "exact", head: true })
+    .eq("lu", false);
+  if (error) failure("messages non lus", error);
+  return count ?? 0;
+}
+
+export type DashboardStats = {
+  publishedProjects: number;
+  hiddenProjects: number;
+  unreadMessages: number;
+  totalMessages: number;
+  skills: number;
+  experiences: number;
+  latestMessages: { id: number; nom: string; message: string; envoye_le: string; lu: boolean }[];
+};
+
+// Chiffres du tableau de bord (requêtes lancées en parallèle)
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const supabase = await createServerSupabase();
+  const count = { count: "exact" as const, head: true };
+
+  const [published, hidden, unread, total, skills, experiences, latest] = await Promise.all([
+    supabase.from("projets").select("id", count).eq("publie", true),
+    supabase.from("projets").select("id", count).eq("publie", false),
+    supabase.from("messages").select("id", count).eq("lu", false),
+    supabase.from("messages").select("id", count),
+    supabase.from("competences").select("id", count),
+    supabase.from("experiences").select("id", count),
+    supabase.from("messages").select("id, nom, message, envoye_le, lu").order("envoye_le", { ascending: false }).limit(3),
+  ]);
+
+  const firstError = [published, hidden, unread, total, skills, experiences, latest].find((r) => r.error)?.error;
+  if (firstError) failure("statistiques du tableau de bord", firstError);
+
+  return {
+    publishedProjects: published.count ?? 0,
+    hiddenProjects: hidden.count ?? 0,
+    unreadMessages: unread.count ?? 0,
+    totalMessages: total.count ?? 0,
+    skills: skills.count ?? 0,
+    experiences: experiences.count ?? 0,
+    latestMessages: latest.data ?? [],
+  };
+}
