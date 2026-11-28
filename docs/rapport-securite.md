@@ -103,6 +103,10 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 26 | Sécurité : nouveau mot de passe trop faible envoyé directement au serveur (`court1`, confirmation différente, mot de passe actuel vide) | Refusé avant toute vérification du compte | « 12 caractères minimum », « non identiques », « Saisissez votre mot de passe actuel » | ✅ |
 | 27 | Sécurité : le mot de passe actuel est revérifié avant le changement | Changement impossible sans l'ancien mot de passe, même avec la session ouverte | Vérification avec un client séparé, sans cookie ; la session de vérification est fermée aussitôt (portée « local ») | ✅ |
 | 28 | Sécurité : mots de passe dans les journaux ou renvoyés au navigateur | Jamais | Seul le code d'erreur Supabase est journalisé ; les champs sont vidés après chaque envoi | ✅ |
+| 29 | Sécurité : mauvais mot de passe actuel (test fait par l'administratrice) | Refusé, mot de passe inchangé | « Le mot de passe actuel est incorrect » | ✅ |
+| 30 | Sécurité : nouveau mot de passe trop faible `abc123` (test fait par l'administratrice) | Envoi bloqué | Règles restées grises, erreur « 12 caractères minimum » | ✅ |
+
+> Les tests 29 et 30 ont été réalisés par l'administratrice elle-même : l'assistant IA n'a jamais saisi de mot de passe (règle de sécurité du projet).
 
 ## À compléter
 
