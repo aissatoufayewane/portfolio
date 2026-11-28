@@ -2,6 +2,78 @@ import { ProjectCard, type ProjectCardProps } from "@/components/site/ProjectCar
 import { Section } from "@/components/site/Section";
 import { About, type AboutProps } from "@/components/site/sections/About";
 import { Hero, type HeroProps } from "@/components/site/sections/Hero";
+import { Skills, type SkillsProps } from "@/components/site/sections/Skills";
+
+// Petit utilitaire provisoire : transforme une liste de noms en compétences ordonnées
+const toSkills = (names: string[]) => names.map((name, index) => ({ name, order: index + 1 }));
+
+// PROVISOIRE : ce contenu viendra de la table « competences » (module Compétences de l'Admin)
+const SKILLS_CONTENT: SkillsProps = {
+  title: "Mes compétences",
+  highlight: "compétences",
+  intro: "Une palette de compétences complémentaires pour mener un projet digital de bout en bout.",
+  categories: [
+    {
+      name: "Gestion de projet",
+      icon: "target",
+      order: 1,
+      skills: toSkills([
+        "Cadrage et cahier des charges",
+        "Planification et suivi",
+        "Méthode Scrum",
+        "Recettage",
+        "Veille et benchmark",
+      ]),
+    },
+    {
+      name: "Création web",
+      icon: "code",
+      order: 2,
+      skills: toSkills([
+        "Sites vitrines",
+        "Sites e-commerce",
+        "WordPress",
+        "Lovable",
+        "Claude (IA)",
+        "Vibe coding",
+      ]),
+    },
+    {
+      name: "Design UI/UX",
+      icon: "layout-dashboard",
+      order: 3,
+      skills: toSkills([
+        "Recherche utilisateur et personas",
+        "Parcours utilisateur",
+        "Wireframes et prototypes",
+        "Figma (Auto Layout, composants)",
+        "Balsamiq",
+      ]),
+    },
+    {
+      name: "Design graphique",
+      icon: "palette",
+      order: 4,
+      skills: toSkills(["Logos et chartes graphiques", "Illustrator", "Photoshop", "Moodboards (Milanote)"]),
+    },
+    {
+      name: "Création audiovisuelle",
+      icon: "video",
+      order: 5,
+      skills: toSkills([
+        "Scénario et storyboard",
+        "Tournage",
+        "Montage (Premiere Pro, DaVinci Resolve, Filmora)",
+      ]),
+    },
+    {
+      name: "Outils collaboratifs",
+      icon: "users",
+      order: 6,
+      skills: toSkills(["Trello", "Notion", "Slack", "Google Workspace"]),
+    },
+  ],
+};
 
 // PROVISOIRE : ce contenu viendra de la base (profil, parcours, centres d'intérêt), via l'Admin
 const ABOUT_CONTENT: AboutProps = {
@@ -75,8 +147,9 @@ export default function HomePage() {
     <>
       <Hero {...HERO_CONTENT} />
       <About {...ABOUT_CONTENT} />
+      <Skills {...SKILLS_CONTENT} />
 
-      <Section id="projets" className="bg-card/40">
+      <Section id="projets">
         <h2 className="mb-10">Projets sélectionnés</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {DEMO_PROJECTS.map((project) => (
