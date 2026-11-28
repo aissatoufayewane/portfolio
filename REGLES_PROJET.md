@@ -63,7 +63,7 @@ portfolio/
     │   ├── validations/    Schémas Zod
     │   └── utils.ts        Fonctions utilitaires
     ├── i18n/               Configuration de next-intl
-    └── middleware.ts       Protection des routes /admin et gestion des langues
+    └── proxy.ts            Protection des routes /admin et gestion des langues (Next.js 16 : remplace middleware.ts)
 ```
 
 ## 3. Conventions de code

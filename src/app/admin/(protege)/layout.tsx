@@ -1,0 +1,38 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
+import { hasAdminRole } from "@/lib/auth/admin";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+// VERROU N°2 : même si le proxy était contourné, chaque page protégée
+// revérifie la session ET le rôle admin côté serveur avant d'afficher quoi que ce soit.
+// (Le dossier « (protege) » est un groupe de routes : il n'apparaît pas dans l'adresse.)
+async function AdminGuard({ children }: { children: React.ReactNode }) {
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.auth.getClaims();
+
+  if (!hasAdminRole(data?.claims)) {
+    redirect("/admin/login");
+  }
+
+  return <>{children}</>;
+}
+
+function AdminLoading() {
+  return (
+    <div role="status" className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
+      <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+      Chargement…
+    </div>
+  );
+}
+
+// La vérification lit les cookies de session : avec Next.js 16 (Cache Components),
+// elle doit se faire à l'intérieur d'un <Suspense>.
+export default function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<AdminLoading />}>
+      <AdminGuard>{children}</AdminGuard>
+    </Suspense>
+  );
+}

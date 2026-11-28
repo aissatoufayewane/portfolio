@@ -47,8 +47,25 @@ Correction nécessaire : aucune.
 | 2 | Adresse d'un projet masqué | Page 404 ; le contenu du projet n'est jamais envoyé | ✅ |
 | 3 | Première visite d'une adresse de projet inconnue en production | Code 200 + page 404 + balise `noindex` (fonctionnement documenté de Next.js 16), puis 404 aux visites suivantes | ⚠️ accepté |
 
+## 5. Accès à l'espace Admin (étape 10)
+
+Protection en trois verrous indépendants (défense en profondeur) :
+1. `src/proxy.ts` : redirige toute page `/admin/*` sans session admin vers `/admin/login` ;
+2. mise en page protégée : revérifie session + rôle `admin` côté serveur ;
+3. RLS de la base : refuse toute écriture sans le rôle `admin`.
+
+| # | Test | Attendu | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | Ouvrir `/admin` sans être connecté | Redirection vers la connexion | Code 307 → `/admin/login` | ✅ |
+| 2 | Ouvrir une autre adresse `/admin/...` sans être connecté | Redirection | Code 307 → `/admin/login` | ✅ |
+| 3 | Connexion avec un e-mail inconnu / mauvais mot de passe | Message générique, sans indiquer ce qui est faux | « E-mail ou mot de passe incorrect. » | ✅ |
+| 4 | Pages Admin indexables par Google ? | Non | Balise `noindex, nofollow` présente | ✅ |
+| 5 | Compte valide mais sans le rôle `admin` | Refusé et déconnecté | Prévu dans le code (connexion + proxy) | ⏳ à tester |
+| 6 | Essais répétés de mots de passe | Bloqués | Limitation automatique de Supabase Auth (message « Trop de tentatives ») | ✅ intégré |
+| 7 | Mot de passe dans le code ou sur GitHub | Jamais | Aucun ; le rôle est donné par un script SQL sans mot de passe | ✅ |
+
 ## À compléter
 
-- Accès à `/admin` sans connexion (étape 10)
+- Connexion réelle de l'administratrice et déconnexion (après création du compte)
 - Envoi d'un fichier interdit dans l'Admin (étape 12)
 - Vérification qu'aucune clé n'apparaît sur GitHub ni dans le navigateur (étape 13)
