@@ -275,6 +275,24 @@ export async function getContactForAdmin() {
   };
 }
 
+// CV actuel : adresse publique + date d'envoi du fichier (lue dans le stockage)
+export async function getCvForAdmin() {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("profil").select("cv_url, nom").eq("id", 1).single();
+  if (error) failure("CV", error);
+  const cvUrl = (data?.cv_url as string | null) ?? null;
+  let uploadedAt: string | null = null;
+  let size: number | null = null;
+  if (cvUrl) {
+    const fileName = cvUrl.split("/").pop()?.split("?")[0];
+    const { data: files } = await supabase.storage.from("documents").list("cv", { search: fileName });
+    const file = files?.find((f) => f.name === fileName);
+    uploadedAt = file?.created_at ?? null;
+    size = (file?.metadata as { size?: number } | undefined)?.size ?? null;
+  }
+  return { cvUrl, uploadedAt, size, nom: data?.nom as string };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

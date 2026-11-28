@@ -8,10 +8,10 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
-    // Les Server Actions acceptent 1 Mo par défaut : on autorise 3 Mo pour l'envoi
-    // d'images de 2 Mo maximum (+ la marge du formulaire). La limite réelle de 2 Mo
-    // est vérifiée dans le code et par le bucket Supabase.
-    serverActions: { bodySizeLimit: "3mb" },
+    // Les Server Actions acceptent 1 Mo par défaut. On autorise 4,5 Mo (le maximum accepté par Vercel)
+    // pour le CV en PDF de 4 Mo maximum, + la marge du formulaire. Les limites réelles
+    // (images : 2 Mo, CV : 4 Mo) sont vérifiées dans le code et par les buckets Supabase.
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   images: {
     remotePatterns: supabaseHost

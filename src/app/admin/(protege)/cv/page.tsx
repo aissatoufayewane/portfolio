@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { CvManager } from "@/components/admin/cv/CvManager";
+import { getCvForAdmin } from "@/lib/data/admin";
+import { cvFileName } from "@/lib/data/site";
 
 export const metadata: Metadata = { title: "CV" };
 
 // Page de l'Admin : données lues en direct (session + base), la navigation peut attendre un instant (voulu).
 export const instant = false;
 
-// PROVISOIRE (étape 11) : ce module sera construit à l'étape 12
-export default function Page() {
-  return <ModulePlaceholder href="/admin/cv" />;
+// Module CV : le fichier PDF proposé par le bouton « Télécharger mon CV »
+export default async function CvAdminPage() {
+  const { cvUrl, uploadedAt, size, nom } = await getCvForAdmin();
+
+  return (
+    <>
+      <AdminPageHeader title="CV" description="Le fichier PDF proposé par le bouton « Télécharger mon CV » de la section Contact." />
+      <CvManager cvUrl={cvUrl} uploadedAt={uploadedAt} size={size} downloadName={cvFileName(nom)} />
+    </>
+  );
 }

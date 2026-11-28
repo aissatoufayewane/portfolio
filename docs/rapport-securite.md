@@ -86,6 +86,12 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 8 | Slug d'un projet déjà utilisé ou lien en `http://` | Refusés | « Cette adresse est déjà utilisée… » ; « L'adresse doit commencer par https:// » | ✅ |
 | 9 | Projet créé masqué | Invisible pour le public | Absent de l'accueil, page en 404 | ✅ |
 
+| 10 | CV : faux PDF (texte renommé `.pdf`, type déclaré `application/pdf`) | Refusé par le serveur | « Format refusé : le fichier n'est pas un vrai PDF » (signature `%PDF-` absente) | ✅ |
+| 11 | CV de 5 Mo | Refusé | « Fichier trop lourd (5.0 Mo) : 4 Mo maximum » (navigateur), limite revérifiée par le serveur | ✅ |
+| 12 | Remplacement du CV | Ancien fichier supprimé du stockage | Ancien fichier en erreur (400), nouveau accessible | ✅ |
+| 13 | Retrait du CV | Bouton retiré du site, fichier supprimé | Bouton absent, fichier en erreur (400) | ✅ |
+| 14 | Données personnelles de tiers dans le CV (règle 7 du brief) | Rappel visible | Avertissement permanent dans le module CV | ✅ |
+
 ## À compléter
 
 - Tests des modules suivants (étape 12)

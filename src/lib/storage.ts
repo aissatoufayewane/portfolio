@@ -47,13 +47,56 @@ export async function uploadImage(supabase: SupabaseClient, file: File, folder: 
   return { ok: true, url: data.publicUrl };
 }
 
-// Supprime un fichier du bucket « medias » à partir de son adresse publique (sans bloquer en cas d'échec)
-export async function deleteMediaByUrl(supabase: SupabaseClient, url: string | null | undefined) {
-  if (!url) return;
-  const marker = "/storage/v1/object/public/medias/";
+// Chemin d'un fichier dans un bucket, à partir de son adresse publique (sans le paramètre ?download=…)
+export function storagePathFromUrl(url: string, bucket: string): string | null {
+  const marker = `/storage/v1/object/public/${bucket}/`;
   const index = url.indexOf(marker);
-  if (index === -1) return;
-  const path = decodeURIComponent(url.slice(index + marker.length));
-  const { error } = await supabase.storage.from("medias").remove([path]);
+  if (index === -1) return null;
+  return decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+}
+
+// Supprime un fichier d'un bucket à partir de son adresse publique (sans bloquer en cas d'échec)
+async function deleteByUrl(supabase: SupabaseClient, bucket: string, url: string | null | undefined) {
+  if (!url) return;
+  const path = storagePathFromUrl(url, bucket);
+  if (!path) return;
+  const { error } = await supabase.storage.from(bucket).remove([path]);
   if (error) console.error("[Storage] Suppression de l'ancien fichier impossible", error);
+}
+
+export const deleteMediaByUrl = (supabase: SupabaseClient, url: string | null | undefined) =>
+  deleteByUrl(supabase, "medias", url);
+
+export const deleteDocumentByUrl = (supabase: SupabaseClient, url: string | null | undefined) =>
+  deleteByUrl(supabase, "documents", url);
+
+// --- CV (PDF) ---------------------------------------------------------------
+
+export const PDF_MAX_BYTES = 4 * 1024 * 1024; // 4 Mo (limite d'envoi de Vercel : 4,5 Mo)
+
+// Un vrai PDF commence toujours par « %PDF- »
+export function isPdf(bytes: Uint8Array): boolean {
+  return [0x25, 0x50, 0x44, 0x46, 0x2d].every((byte, i) => bytes[i] === byte);
+}
+
+// Vérifie puis envoie un CV dans le bucket « documents », et renvoie son adresse publique
+export async function uploadPdf(supabase: SupabaseClient, file: File): Promise<UploadResult> {
+  if (file.size === 0) return { ok: false, message: "Le fichier est vide." };
+  if (file.size > PDF_MAX_BYTES) return { ok: false, message: "Le fichier dépasse 4 Mo. Choisissez un PDF plus léger." };
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!isPdf(bytes)) return { ok: false, message: "Format refusé : le fichier n'est pas un vrai PDF." };
+
+  const path = `cv/${crypto.randomUUID()}.pdf`;
+  const { error } = await supabase.storage.from("documents").upload(path, bytes, {
+    contentType: "application/pdf",
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) {
+    console.error("[Storage] Envoi du CV impossible", error);
+    return { ok: false, message: "L'envoi du CV a échoué. Réessayez." };
+  }
+  const { data } = supabase.storage.from("documents").getPublicUrl(path);
+  return { ok: true, url: data.publicUrl };
 }

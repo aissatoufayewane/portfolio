@@ -35,6 +35,16 @@ function pickOptional(row: object, key: string, locale: Locale): string | undefi
   return pick(row, key, locale) || undefined;
 }
 
+// « Aissatou FAYE » → « CV-Aissatou-FAYE.pdf » (sans accents ni caractères spéciaux)
+export function cvFileName(nom: string) {
+  const clean = nom
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `CV-${clean || "portfolio"}.pdf`;
+}
+
 const LEVELS: Record<string, SkillLevel> = {
   avance: "Avancé",
   intermediaire: "Intermédiaire",
@@ -185,7 +195,8 @@ export async function getContactContent(locale: Locale = "fr"): Promise<ContactP
     intro: section.intro,
     email: profil.email,
     whatsapp: profil.whatsapp,
-    cvUrl: profil.cv_url ?? undefined,
+    // ?download=… : Supabase envoie le fichier sous ce nom lisible (« CV-Aissatou-FAYE.pdf »)
+    cvUrl: profil.cv_url ? `${profil.cv_url}?download=${encodeURIComponent(cvFileName(profil.nom))}` : undefined,
     socials: liens.map((lien) => ({ label: lien.reseau, url: lien.url, icon: lien.icone })),
   };
 }
