@@ -99,6 +99,10 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 22 | Messages : lecture et modification avec la clé publique (API Supabase, sans session) | Refusées | Lecture : 401 ; modification d'un message de test : 401 (droit `select` retiré au public + RLS) | ✅ |
 | 23 | Messages : suppression d'un message de test sans être connectée (appel direct de la Server Action) | Refusée | Redirection vers la connexion (307) par `proxy.ts` ; le message est toujours là | ✅ |
 | 24 | Messages : suppression depuis l'Admin | Confirmation obligatoire | Fenêtre « La suppression est définitive : le message ne pourra pas être récupéré. » avant toute suppression | ✅ |
+| 25 | Sécurité : changement de mot de passe et « déconnecter tous les appareils » appelés sans être connectée | Refusés | Redirection vers la connexion (307) pour les deux actions | ✅ |
+| 26 | Sécurité : nouveau mot de passe trop faible envoyé directement au serveur (`court1`, confirmation différente, mot de passe actuel vide) | Refusé avant toute vérification du compte | « 12 caractères minimum », « non identiques », « Saisissez votre mot de passe actuel » | ✅ |
+| 27 | Sécurité : le mot de passe actuel est revérifié avant le changement | Changement impossible sans l'ancien mot de passe, même avec la session ouverte | Vérification avec un client séparé, sans cookie ; la session de vérification est fermée aussitôt (portée « local ») | ✅ |
+| 28 | Sécurité : mots de passe dans les journaux ou renvoyés au navigateur | Jamais | Seul le code d'erreur Supabase est journalisé ; les champs sont vidés après chaque envoi | ✅ |
 
 ## À compléter
 

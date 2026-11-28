@@ -59,9 +59,3 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [{ href: "/admin/securite", label: "Sécurité", icon: ShieldCheck, description: "Changer votre mot de passe." }],
   },
 ];
-
-export const ADMIN_NAV_ITEMS = ADMIN_NAV.flatMap((group) => group.items);
-
-export function getAdminNavItem(href: string) {
-  return ADMIN_NAV_ITEMS.find((item) => item.href === href);
-}
