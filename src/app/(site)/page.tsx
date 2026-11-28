@@ -4,26 +4,34 @@ import { Experience } from "@/components/site/sections/Experience";
 import { Hero } from "@/components/site/sections/Hero";
 import { Projects } from "@/components/site/sections/Projects";
 import { Skills } from "@/components/site/sections/Skills";
-// PROVISOIRE : à l'étape 9, ces contenus seront lus dans Supabase
 import {
-  ABOUT_CONTENT,
-  CONTACT_CONTENT,
-  EXPERIENCE_CONTENT,
-  HERO_CONTENT,
-  PROJECTS_CONTENT,
-  SKILLS_CONTENT,
-} from "@/lib/demo-content";
+  getAboutContent,
+  getContactContent,
+  getExperienceContent,
+  getHeroContent,
+  getProjectsContent,
+  getSkillsContent,
+} from "@/lib/data/site";
 
-// Page d'accueil : les sections s'affichent dans l'ordre du brief
-export default function HomePage() {
+// Page d'accueil : tout le contenu est lu dans Supabase (lectures en parallèle et mises en cache)
+export default async function HomePage() {
+  const [hero, about, skills, projects, experience, contact] = await Promise.all([
+    getHeroContent(),
+    getAboutContent(),
+    getSkillsContent(),
+    getProjectsContent(),
+    getExperienceContent(),
+    getContactContent(),
+  ]);
+
   return (
     <>
-      <Hero {...HERO_CONTENT} />
-      <About {...ABOUT_CONTENT} />
-      <Skills {...SKILLS_CONTENT} />
-      <Projects {...PROJECTS_CONTENT} />
-      <Experience {...EXPERIENCE_CONTENT} />
-      <Contact {...CONTACT_CONTENT} />
+      <Hero {...hero} />
+      <About {...about} />
+      <Skills {...skills} />
+      <Projects {...projects} />
+      <Experience {...experience} />
+      <Contact {...contact} />
     </>
   );
 }

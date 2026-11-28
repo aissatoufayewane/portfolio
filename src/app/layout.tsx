@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Poppins } from "next/font/google";
+import { getSeoContent, getSiteIdentity } from "@/lib/data/site";
 import "./globals.css";
 
 // Police des titres (REGLES_DESIGN.md, section 3) : graisses 500 et 600, italique autorisé
@@ -19,11 +20,22 @@ const poppins = Poppins({
   display: "swap",
 });
 
-// Provisoire : ces informations viendront du module SEO de l'Admin
-export const metadata: Metadata = {
-  title: "Aissatou FAYE",
-  description: "Portfolio d'Aissatou FAYE, référente digitale",
-};
+// Titre, description et image de partage : lus dans la table « seo » (module SEO de l'Admin)
+export async function generateMetadata(): Promise<Metadata> {
+  const [seo, identity] = await Promise.all([getSeoContent(), getSiteIdentity()]);
+  return {
+    // « template » : les autres pages affichent « Titre de la page · Nom »
+    title: { default: seo.title, template: `%s · ${identity.name}` },
+    description: seo.description,
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      type: "website",
+      locale: "fr_FR",
+      ...(seo.imageUrl ? { images: [{ url: seo.imageUrl }] } : {}),
+    },
+  };
+}
 
 // Applique le thème clair/sombre avant l'affichage, pour éviter un flash de couleur
 const themeScript = `

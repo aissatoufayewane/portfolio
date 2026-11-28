@@ -23,17 +23,18 @@ export const instant = false;
 // Le contenu d'un projet masqué n'est jamais envoyé.
 
 // Les pages des projets publiés sont générées à l'avance, au moment de la construction du site
-export function generateStaticParams() {
-  return getPublishedProjects().map((project) => ({ slug: project.slug }));
+export async function generateStaticParams() {
+  const projects = await getPublishedProjects();
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 // Titre et description de l'onglet, propres à chaque projet
 export async function generateMetadata({ params }: PageProps<"/projets/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = getPublishedProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) return { title: "Page introuvable" };
   return {
-    title: `${project.title} · Aissatou FAYE`,
+    title: project.title, // complété par le modèle « %s · nom » défini dans layout.tsx
     description: project.shortDescription,
   };
 }
@@ -65,12 +66,12 @@ function SectionBlock({ title, children }: { title: string; children: React.Reac
 // Page détail d'un projet : l'étude de cas (CADRAGE.md, section 4)
 export default async function ProjectPage({ params }: PageProps<"/projets/[slug]">) {
   const { slug } = await params;
-  const project = getPublishedProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug);
 
   // Slug inconnu OU projet masqué → page 404 (un projet masqué n'est jamais accessible)
   if (!project) notFound();
 
-  const { previous, next } = getAdjacentProjects(slug);
+  const { previous, next } = await getAdjacentProjects(slug);
   const caseStudy = project.caseStudy;
   const youtubeId = getYouTubeId(project.videoUrl);
 

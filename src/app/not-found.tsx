@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Page introuvable · Aissatou FAYE",
+  title: "Page introuvable",
 };
 
 // Page 404 personnalisée : affichée pour toute adresse inconnue,

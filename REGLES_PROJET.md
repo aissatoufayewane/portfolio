@@ -18,6 +18,7 @@
 | Formulaires | React Hook Form | Gestion des champs et des messages d'erreur |
 | Lien formulaires ↔ validation | @hookform/resolvers | Relie React Hook Form aux schémas Zod (ajout validé le 28/11/2026) |
 | Base de données | Supabase (PostgreSQL) | Stockage de tout le contenu du portfolio |
+| Connexion à Supabase | @supabase/supabase-js + @supabase/ssr | Bibliothèques officielles pour lire / écrire dans Supabase depuis Next.js (ajout validé le 28/11/2026) |
 | Authentification | Supabase Auth | Connexion sécurisée de l'unique administratrice |
 | Stockage de fichiers | Supabase Storage | Photos, images de projets, CV en PDF |
 | Versionnement | Git + GitHub | Historique du projet, lien avec Vercel |

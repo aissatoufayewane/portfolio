@@ -1,22 +1,18 @@
 import type { ProjectSummary } from "@/components/site/sections/Projects";
-// PROVISOIRE : à l'étape 9, ces fonctions liront la table « projets » de Supabase
-import { PROJECTS_CONTENT } from "@/lib/demo-content";
+import { getPublishedProjects } from "@/lib/data/site";
 
-// Seuls les projets PUBLIÉS sont accessibles au public, triés par ordre d'affichage
-export function getPublishedProjects(): ProjectSummary[] {
-  return PROJECTS_CONTENT.projects
-    .filter((project) => project.published)
-    .sort((a, b) => a.order - b.order);
-}
+// Seuls les projets PUBLIÉS sont accessibles au public (filtrés par la RLS de Supabase)
+export { getPublishedProjects };
 
 // Renvoie un projet publié, ou undefined (slug inconnu OU projet masqué)
-export function getPublishedProjectBySlug(slug: string): ProjectSummary | undefined {
-  return getPublishedProjects().find((project) => project.slug === slug);
+export async function getPublishedProjectBySlug(slug: string): Promise<ProjectSummary | undefined> {
+  const projects = await getPublishedProjects();
+  return projects.find((project) => project.slug === slug);
 }
 
 // Projets précédent et suivant, pour la navigation en bas de la page détail
-export function getAdjacentProjects(slug: string) {
-  const projects = getPublishedProjects();
+export async function getAdjacentProjects(slug: string) {
+  const projects = await getPublishedProjects();
   const index = projects.findIndex((project) => project.slug === slug);
   return {
     previous: index > 0 ? projects[index - 1] : undefined,

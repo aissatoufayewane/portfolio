@@ -1,4 +1,5 @@
-// PROVISOIRE : ces libellés viendront des fichiers de traduction (messages/fr.json, messages/en.json)
+// Libellés fixes de l'interface : ils iront dans les fichiers de traduction (messages/fr.json, messages/en.json)
+// quand le site deviendra bilingue. Le NOM affiché vient, lui, de la table « profil ».
 // Les liens commencent par « / » pour fonctionner depuis toutes les pages (accueil, page projet, 404).
 export const NAV_LINKS = [
   { href: "/#accueil", label: "Accueil" },
@@ -8,6 +9,3 @@ export const NAV_LINKS = [
   { href: "/#parcours", label: "Parcours" },
   { href: "/#contact", label: "Contact" },
 ] as const;
-
-// PROVISOIRE : le nom viendra de la table « profil » (module Profil de l'Admin)
-export const SITE_NAME = "Aissatou FAYE";

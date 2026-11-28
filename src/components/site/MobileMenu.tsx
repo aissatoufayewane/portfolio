@@ -7,13 +7,13 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
-import { NAV_LINKS, SITE_NAME } from "@/components/site/nav-links";
+import { NAV_LINKS } from "@/components/site/nav-links";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Menu mobile (< 1024 px) : panneau plein écran.
 // Accessibilité : fermeture avec Échap, focus gardé dans le panneau, focus rendu au bouton à la fermeture.
-export function MobileMenu() {
+export function MobileMenu({ siteName }: { siteName: string }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -84,7 +84,7 @@ export function MobileMenu() {
           className="fixed inset-0 z-50 flex flex-col bg-background px-4 animate-in fade-in duration-200 sm:px-8"
         >
           <div className="flex h-16 items-center justify-between">
-            <span className="font-heading text-xl">{SITE_NAME}</span>
+            <span className="font-heading text-xl">{siteName}</span>
             <Button variant="ghost" size="icon" aria-label="Fermer le menu" onClick={() => setOpen(false)}>
               <X aria-hidden="true" />
             </Button>
