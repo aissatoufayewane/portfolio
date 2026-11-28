@@ -1,0 +1,204 @@
+// ⚠️ CONTENU PROVISOIRE ⚠️
+// Ce fichier regroupe tout le contenu fictif du site public, pour visualiser le rendu (étape 6).
+// À l'étape 9, ces données seront lues dans Supabase et ce fichier sera supprimé.
+
+import type { AboutProps } from "@/components/site/sections/About";
+import type { HeroProps } from "@/components/site/sections/Hero";
+import type { ProjectsProps } from "@/components/site/sections/Projects";
+import type { SkillsProps } from "@/components/site/sections/Skills";
+
+// → table « profil »
+export const HERO_CONTENT: HeroProps = {
+  name: "Aissatou FAYE",
+  title: "Référente digitale",
+  tagline: "Je transforme les besoins des entreprises en expériences digitales claires et engageantes.",
+  highlight: "digitales",
+  intro:
+    "Je m'appelle Aissatou FAYE. J'allie gestion de projet, design UI/UX et création audiovisuelle pour accompagner les entreprises dans leurs projets digitaux.",
+  photoAlt: "Portrait d'Aissatou FAYE",
+};
+
+// → tables « profil » et parcours / centres d'intérêt
+export const ABOUT_CONTENT: AboutProps = {
+  title: "À propos de moi",
+  highlight: "moi",
+  presentation:
+    "Référente digitale en formation à Orange Digital Center, je fais le lien entre les besoins des entreprises et les solutions numériques. Mon atout : une double culture, technique grâce à ma formation en réseaux et télécommunications, et humaine grâce à plusieurs années de relation client. Je structure les projets, je conçois des interfaces et je crée des contenus audiovisuels, toujours à l'écoute des utilisateurs.",
+  journey: [
+    { label: "Réseaux et télécommunications", place: "Licence et Master, ISI Dakar", dates: "2012 – 2017" },
+    { label: "Conseillère commerciale", place: "Sonatel", dates: "2018 – 2020" },
+    { label: "Conseillère support client", place: "Wave Digital Finance", dates: "2022 – 2026" },
+    { label: "Référente digitale", place: "Orange Digital Center", dates: "2026" },
+  ],
+  interests: [
+    { label: "Inclusion numérique", icon: "globe" },
+    { label: "Mentorat et formation continue", icon: "graduation-cap" },
+    { label: "Leadership collaboratif", icon: "users" },
+    { label: "Lecture", icon: "book-open" },
+    { label: "Sports collectifs", icon: "volleyball" },
+  ],
+  languages: [
+    { label: "Français", level: "Courant" },
+    { label: "Anglais", level: "Intermédiaire" },
+  ],
+};
+
+// Transforme une liste de noms en compétences ordonnées
+const toSkills = (names: string[]) => names.map((name, index) => ({ name, order: index + 1 }));
+
+// → table « competences »
+export const SKILLS_CONTENT: SkillsProps = {
+  title: "Mes compétences",
+  highlight: "compétences",
+  intro: "Une palette de compétences complémentaires pour mener un projet digital de bout en bout.",
+  categories: [
+    {
+      name: "Gestion de projet",
+      icon: "target",
+      order: 1,
+      skills: toSkills([
+        "Cadrage et cahier des charges",
+        "Planification et suivi",
+        "Méthode Scrum",
+        "Recettage",
+        "Veille et benchmark",
+      ]),
+    },
+    {
+      name: "Création web",
+      icon: "code",
+      order: 2,
+      skills: toSkills(["Sites vitrines", "Sites e-commerce", "WordPress", "Lovable", "Claude (IA)", "Vibe coding"]),
+    },
+    {
+      name: "Design UI/UX",
+      icon: "layout-dashboard",
+      order: 3,
+      skills: toSkills([
+        "Recherche utilisateur et personas",
+        "Parcours utilisateur",
+        "Wireframes et prototypes",
+        "Figma (Auto Layout, composants)",
+        "Balsamiq",
+      ]),
+    },
+    {
+      name: "Design graphique",
+      icon: "palette",
+      order: 4,
+      skills: toSkills(["Logos et chartes graphiques", "Illustrator", "Photoshop", "Moodboards (Milanote)"]),
+    },
+    {
+      name: "Création audiovisuelle",
+      icon: "video",
+      order: 5,
+      skills: toSkills(["Scénario et storyboard", "Tournage", "Montage (Premiere Pro, DaVinci Resolve, Filmora)"]),
+    },
+    {
+      name: "Outils collaboratifs",
+      icon: "users",
+      order: 6,
+      skills: toSkills(["Trello", "Notion", "Slack", "Google Workspace"]),
+    },
+  ],
+};
+
+// → table « projets »
+export const PROJECTS_CONTENT: ProjectsProps = {
+  title: "Mes projets",
+  highlight: "projets",
+  intro: "Une sélection de projets menés en formation et en accompagnement, de la stratégie à la réalisation.",
+  projects: [
+    {
+      slug: "clip-birima",
+      title: "Clip Birima",
+      domain: "Audiovisuel",
+      shortDescription: "Scénario, storyboard, coordination du tournage et postproduction d'un clip musical.",
+      tools: ["Premiere Pro", "DaVinci Resolve"],
+      coverAlt: "Image du projet Clip Birima",
+      videoUrl: "https://www.youtube.com/",
+      published: true,
+      featured: true,
+      order: 1,
+    },
+    {
+      slug: "joj-dakar-2026",
+      title: "JOJ Dakar 2026",
+      domain: "Identité visuelle",
+      shortDescription: "Logo, mascotte, charte graphique et déclinaisons print et digitales.",
+      tools: ["Illustrator", "Photoshop", "Milanote"],
+      coverAlt: "Image du projet JOJ Dakar 2026",
+      published: true,
+      featured: true,
+      order: 2,
+    },
+    {
+      slug: "dakarloisirs",
+      title: "DakarLoisirs",
+      domain: "UX/UI mobile",
+      shortDescription: "Recherche utilisateur, parcours et refonte d'une application de loisirs à Dakar.",
+      tools: ["Figma", "Balsamiq"],
+      coverAlt: "Image du projet DakarLoisirs",
+      published: true,
+      featured: true,
+      order: 3,
+    },
+    {
+      slug: "calendrier-editorial",
+      title: "Calendrier éditorial",
+      domain: "Gestion de projet",
+      shortDescription: "Planification des publications d'une agence digitale : cibles, formats, objectifs.",
+      tools: ["Notion"],
+      coverAlt: "Image du projet Calendrier éditorial",
+      published: true,
+      featured: false,
+      order: 4,
+    },
+    {
+      slug: "outils-collaboratifs",
+      title: "Projet outils collaboratifs",
+      domain: "Gestion de projet",
+      shortDescription: "Organisation d'un projet d'équipe : formulaires, présentation, agenda partagé.",
+      tools: ["Trello", "Google Workspace"],
+      coverAlt: "Image du projet outils collaboratifs",
+      published: true,
+      featured: false,
+      order: 5,
+    },
+    {
+      slug: "brochure-farmer-market",
+      title: "Brochure Farmer Market",
+      domain: "Design graphique",
+      shortDescription: "Conception d'une brochure pour un marché de producteurs locaux à Dakar.",
+      tools: ["Illustrator", "Photoshop"],
+      coverAlt: "Image du projet Brochure Farmer Market",
+      published: true,
+      featured: false,
+      order: 6,
+    },
+    {
+      slug: "site-vitrine",
+      title: "Site vitrine",
+      domain: "Création web",
+      shortDescription: "Création d'un site vitrine pour une petite entreprise (à remplacer par un vrai projet).",
+      tools: ["WordPress"],
+      coverAlt: "Image du projet Site vitrine",
+      demoUrl: "https://example.com/",
+      published: true,
+      featured: false,
+      order: 7,
+    },
+    {
+      // Projet MASQUÉ volontairement : sert à vérifier qu'il n'apparaît jamais sur le site
+      slug: "projet-masque-test",
+      title: "PROJET MASQUÉ (test)",
+      domain: "Test",
+      shortDescription: "Ce projet ne doit jamais apparaître sur le site public.",
+      tools: ["Test"],
+      coverAlt: "Projet de test masqué",
+      published: false,
+      featured: true,
+      order: 0,
+    },
+  ],
+};
