@@ -1,4 +1,5 @@
 import { About } from "@/components/site/sections/About";
+import { Contact } from "@/components/site/sections/Contact";
 import { Experience } from "@/components/site/sections/Experience";
 import { Hero } from "@/components/site/sections/Hero";
 import { Projects } from "@/components/site/sections/Projects";
@@ -6,6 +7,7 @@ import { Skills } from "@/components/site/sections/Skills";
 // PROVISOIRE : à l'étape 9, ces contenus seront lus dans Supabase
 import {
   ABOUT_CONTENT,
+  CONTACT_CONTENT,
   EXPERIENCE_CONTENT,
   HERO_CONTENT,
   PROJECTS_CONTENT,
@@ -21,6 +23,7 @@ export default function HomePage() {
       <Skills {...SKILLS_CONTENT} />
       <Projects {...PROJECTS_CONTENT} />
       <Experience {...EXPERIENCE_CONTENT} />
+      <Contact {...CONTACT_CONTENT} />
     </>
   );
 }

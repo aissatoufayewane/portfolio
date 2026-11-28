@@ -3,6 +3,7 @@
 // À l'étape 9, ces données seront lues dans Supabase et ce fichier sera supprimé.
 
 import type { AboutProps } from "@/components/site/sections/About";
+import type { ContactProps } from "@/components/site/sections/Contact";
 import type { ExperienceProps } from "@/components/site/sections/Experience";
 import type { HeroProps } from "@/components/site/sections/Hero";
 import type { ProjectsProps } from "@/components/site/sections/Projects";
@@ -265,4 +266,15 @@ export const PROJECTS_CONTENT: ProjectsProps = {
       order: 0,
     },
   ],
+};
+
+// → tables « profil » (e-mail, WhatsApp, URL du CV) et « liens_sociaux »
+export const CONTACT_CONTENT: ContactProps = {
+  title: "Un projet digital en tête ? Parlons-en.",
+  highlight: "Parlons-en.",
+  intro: "Écrivez-moi via le formulaire ou contactez-moi directement, je vous réponds rapidement.",
+  email: "aissatoufayewane@gmail.com",
+  whatsapp: "+221772775076",
+  socials: [], // à compléter depuis l'Admin (LinkedIn, Instagram, Behance…)
+  cvUrl: "#contact", // PROVISOIRE : le vrai CV (version web, sans références) sera déposé depuis l'Admin
 };
