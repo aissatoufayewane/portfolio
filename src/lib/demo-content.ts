@@ -3,6 +3,7 @@
 // À l'étape 9, ces données seront lues dans Supabase et ce fichier sera supprimé.
 
 import type { AboutProps } from "@/components/site/sections/About";
+import type { ExperienceProps } from "@/components/site/sections/Experience";
 import type { HeroProps } from "@/components/site/sections/Hero";
 import type { ProjectsProps } from "@/components/site/sections/Projects";
 import type { SkillsProps } from "@/components/site/sections/Skills";
@@ -99,6 +100,75 @@ export const SKILLS_CONTENT: SkillsProps = {
       icon: "users",
       order: 6,
       skills: toSkills(["Trello", "Notion", "Slack", "Google Workspace"]),
+    },
+  ],
+};
+
+// → table « experiences »
+export const EXPERIENCE_CONTENT: ExperienceProps = {
+  title: "Mon parcours",
+  highlight: "parcours",
+  items: [
+    {
+      title: "Création de sites web (freelance)",
+      organization: "Indépendante",
+      startDate: "2026-10", // date provisoire, à corriger dans l'Admin
+      description:
+        "Conception de sites vitrines et e-commerce pour de petites entreprises, avec WordPress, Lovable et l'IA (Claude).",
+      type: "experience",
+      order: 1,
+    },
+    {
+      title: "Conseillère support client",
+      organization: "Wave Digital Finance, Dakar",
+      startDate: "2022-09",
+      endDate: "2026-01",
+      description:
+        "Gestion d'un volume important d'appels, traitement des réclamations jusqu'à leur résolution, communication adaptée aux procédures.",
+      type: "experience",
+      order: 2,
+    },
+    {
+      title: "Conseillère commerciale et gestionnaire back-office",
+      organization: "Sonatel, Dakar",
+      startDate: "2018-05",
+      endDate: "2020-05",
+      description: "Relation commerciale et gestion back-office des services Selfcare et Eshop.",
+      type: "experience",
+      order: 3,
+    },
+    {
+      title: "Stages en environnement technique",
+      organization: "SOTRACOM, MHA, DSI de La Poste, ministère de l'Environnement",
+      startDate: "2014-08",
+      endDate: "2017-02",
+      description: "Quatre stages en réseaux et télécommunications.",
+      type: "experience",
+      order: 4,
+    },
+    {
+      title: "Formation Référent digital",
+      organization: "Orange Digital Center, Dakar",
+      startDate: "2026-02",
+      description: "Fin prévue en décembre 2026.",
+      type: "formation",
+      order: 1,
+    },
+    {
+      title: "Master Réseaux et Télécommunications",
+      organization: "Institut Supérieur d'Informatique (ISI), Dakar",
+      startDate: "2015-10",
+      endDate: "2017-07",
+      type: "formation",
+      order: 2,
+    },
+    {
+      title: "Licence Réseaux et Télécommunications",
+      organization: "Institut Supérieur d'Informatique (ISI), Dakar",
+      startDate: "2012-10",
+      endDate: "2015-07",
+      type: "formation",
+      order: 3,
     },
   ],
 };
