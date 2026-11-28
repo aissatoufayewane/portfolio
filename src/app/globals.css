@@ -163,7 +163,7 @@
   }
 
   html {
-    @apply font-sans;
+    @apply font-sans scroll-smooth;
   }
 
   /* Texte courant : 16 px sur mobile, 18 px sur ordinateur, hauteur de ligne 1,6 */
