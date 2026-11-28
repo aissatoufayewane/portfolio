@@ -11,6 +11,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 // revérifie la session ET le rôle admin côté serveur avant d'afficher quoi que ce soit.
 // (Le dossier « (protege) » est un groupe de routes : il n'apparaît pas dans l'adresse.)
 async function AdminGuard({ children }: { children: React.ReactNode }) {
+  // createServerSupabase() appelle connection() : cette partie n'est jamais pré-générée
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getClaims();
 
