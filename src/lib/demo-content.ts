@@ -185,6 +185,36 @@ export const PROJECTS_CONTENT: ProjectsProps = {
       published: true,
       featured: true,
       order: 1,
+      caseStudy: {
+        context:
+          "Projet Clip Factory d'Orange Digital Center : réaliser en une semaine, en équipe, le clip musical du titre « Birima », de l'idée jusqu'à la diffusion.",
+        role: "Coordination de production : répartition des rôles, suivi du planning de tournage et du montage, contrôle de la cohérence entre le scénario et les images.",
+        steps: [
+          {
+            title: "Écriture et storyboard",
+            description: "Scénario, découpage plan par plan et storyboard pour fixer les intentions avant le tournage.",
+          },
+          {
+            title: "Préparation du tournage",
+            description: "Plan de tournage, répartition des rôles dans l'équipe, repérages et liste du matériel.",
+          },
+          {
+            title: "Tournage",
+            description: "Coordination sur le plateau pour respecter le plan de tournage et les délais.",
+          },
+          {
+            title: "Postproduction",
+            description: "Suivi du montage, du son et de la colorimétrie sous Premiere Pro et DaVinci Resolve.",
+          },
+        ],
+        results:
+          "Un clip finalisé et un making-of, livrés dans les délais du brief, ainsi qu'une méthode de production réutilisable pour de futurs projets vidéo.",
+        gallery: [
+          { alt: "Extrait du storyboard du clip Birima" },
+          { alt: "Photo du tournage du clip Birima" },
+          { alt: "Capture du montage du clip Birima" },
+        ],
+      },
     },
     {
       slug: "joj-dakar-2026",
@@ -196,6 +226,36 @@ export const PROJECTS_CONTENT: ProjectsProps = {
       published: true,
       featured: true,
       order: 2,
+      caseStudy: {
+        context:
+          "Projet Design Junior : créer en dix jours une identité visuelle complète pour les Jeux Olympiques de la Jeunesse Dakar 2026, déclinable sur tous les supports.",
+        role: "Conception graphique et organisation des étapes, du benchmark jusqu'aux mockups, avec la justification de chaque choix.",
+        steps: [
+          {
+            title: "Benchmark et moodboard",
+            description: "Analyse des identités olympiques existantes et moodboard sur Milanote pour définir l'univers visuel.",
+          },
+          {
+            title: "Logo et mascotte",
+            description: "Recherche de pistes, sélection du concept et conception du logo et de la mascotte.",
+          },
+          {
+            title: "Charte graphique",
+            description: "Couleurs, typographies et règles d'usage pour garantir la cohérence de tous les supports.",
+          },
+          {
+            title: "Déclinaisons print et digitales",
+            description: "Affiche, brochure, kakémonos, visuels pour les réseaux sociaux et mockups d'objets (gourdes).",
+          },
+        ],
+        results:
+          "Une identité cohérente et déclinable : logo, mascotte, charte graphique, affiche, brochure, kakémonos, visuels sociaux et mockups produits.",
+        gallery: [
+          { alt: "Logo des JOJ Dakar 2026" },
+          { alt: "Planche de la charte graphique des JOJ Dakar 2026" },
+          { alt: "Mockups de gourdes aux couleurs des JOJ Dakar 2026" },
+        ],
+      },
     },
     {
       slug: "dakarloisirs",
@@ -207,6 +267,37 @@ export const PROJECTS_CONTENT: ProjectsProps = {
       published: true,
       featured: true,
       order: 3,
+      caseStudy: {
+        context:
+          "Refonte d'une application mobile qui aide les habitants de Dakar à trouver des activités de loisirs : danse, sport, cuisine, musique, photo…",
+        role: "Recherche utilisateur et design UX/UI : analyse des irritants, priorisation des améliorations et conception des écrans dans Figma.",
+        steps: [
+          {
+            title: "Recherche utilisateur",
+            description: "Personas, parcours utilisateur et repérage des irritants de l'application existante.",
+          },
+          {
+            title: "Wireframes",
+            description: "Premières structures d'écrans sur Balsamiq pour tester l'organisation des contenus.",
+          },
+          {
+            title: "Maquettes haute fidélité",
+            description:
+              "Cinq écrans repensés dans Figma : accueil personnalisé, recherche et filtres, détail d'une activité, profil de l'organisateur et favoris.",
+          },
+          {
+            title: "Tests et ajustements",
+            description: "Tests auprès d'utilisateurs et priorisation des améliorations à apporter.",
+          },
+        ],
+        results:
+          "Un parcours plus clair et plus rassurant : suggestions personnalisées, filtres complets (prix, lieu, jour), informations clés et contact WhatsApp visibles, organisateurs vérifiés.",
+        gallery: [
+          { alt: "Écran d'accueil de l'application DakarLoisirs" },
+          { alt: "Écran de recherche et filtres de DakarLoisirs" },
+          { alt: "Écran de détail d'une activité sur DakarLoisirs" },
+        ],
+      },
     },
     {
       slug: "calendrier-editorial",

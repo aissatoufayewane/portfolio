@@ -2,6 +2,15 @@ import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
 
+// Étude de cas affichée sur la page détail (CADRAGE.md, section 4)
+export type CaseStudy = {
+  context: string;
+  role: string;
+  steps: { title: string; description: string }[];
+  results: string;
+  gallery: { url?: string; alt: string }[];
+};
+
 // Champs prévus pour la table « projets » (REGLES_PROJET.md, section 5)
 export type ProjectSummary = {
   slug: string;
@@ -16,6 +25,7 @@ export type ProjectSummary = {
   published: boolean;
   featured: boolean;
   order: number;
+  caseStudy?: CaseStudy;
 };
 
 export type ProjectsProps = {

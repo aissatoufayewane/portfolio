@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container } from "@/components/site/Section";
 import { NAV_LINKS, SITE_NAME } from "@/components/site/nav-links";
 
@@ -31,9 +32,9 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-secondary-foreground no-underline hover:underline">
+                <Link href={link.href} className="text-secondary-foreground no-underline hover:underline">
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

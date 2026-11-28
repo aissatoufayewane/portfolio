@@ -46,7 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfair.variable} ${poppins.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Recommandation de la doc Next.js : le script ne s'exécute qu'au chargement de la page
+            (text/javascript côté serveur) et React l'ignore lors des navigations (text/plain côté client). */}
+        <script
+          type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

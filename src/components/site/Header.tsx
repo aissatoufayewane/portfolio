@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container } from "@/components/site/Section";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 import { MobileMenu } from "@/components/site/MobileMenu";
@@ -9,20 +10,20 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b bg-background/80 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-6 lg:h-20">
-        <a href="#accueil" className="font-heading text-xl text-foreground no-underline lg:text-2xl">
+        <Link href="/#accueil" className="font-heading text-xl text-foreground no-underline lg:text-2xl">
           {SITE_NAME}
-        </a>
+        </Link>
 
         <nav aria-label="Navigation principale" className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a
+                <Link
                   href={link.href}
                   className="text-sm font-medium text-muted-foreground no-underline transition-colors duration-200 hover:text-highlight"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
