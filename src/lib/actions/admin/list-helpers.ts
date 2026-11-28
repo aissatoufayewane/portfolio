@@ -1,12 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Outils communs aux listes réordonnables de l'Admin (centres d'intérêt, langues, compétences…).
+// Outils communs aux listes réordonnables de l'Admin (centres d'intérêt, langues, compétences, projets…).
 // Ce fichier n'est PAS une Server Action : il est appelé par des actions qui ont déjà vérifié requireAdmin().
+// Les identifiants peuvent être des nombres (la plupart des tables) ou des UUID (table projets).
 
-type OrderedRow = { id: number; ordre: number };
+type RowId = number | string;
+type Filter = { column: string; value: RowId };
+type OrderedRow = { id: RowId; ordre: number };
 
 // Ordre à donner à un nouvel élément : à la fin de la liste
-export async function nextOrder(supabase: SupabaseClient, table: string, filter?: { column: string; value: number }) {
+export async function nextOrder(supabase: SupabaseClient, table: string, filter?: Filter) {
   let query = supabase.from(table).select("ordre").order("ordre", { ascending: false }).limit(1);
   if (filter) query = query.eq(filter.column, filter.value);
   const { data } = await query;
@@ -18,9 +21,9 @@ export async function nextOrder(supabase: SupabaseClient, table: string, filter?
 export async function moveRow(
   supabase: SupabaseClient,
   table: string,
-  id: number,
+  id: RowId,
   direction: "up" | "down",
-  filter?: { column: string; value: number },
+  filter?: Filter,
 ): Promise<boolean> {
   let query = supabase.from(table).select("id, ordre").order("ordre").order("id");
   if (filter) query = query.eq(filter.column, filter.value);

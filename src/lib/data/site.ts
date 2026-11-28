@@ -112,7 +112,10 @@ export async function getSkillsContent(locale: Locale = "fr"): Promise<SkillsPro
 }
 
 function toProjectSummary(projet: ProjetRow, locale: Locale): ProjectSummary {
-  const hasCaseStudy = Boolean(projet.contexte_fr || projet.role_fr || projet.resultats_fr);
+  // L'étude de cas s'affiche dès qu'il y a au moins un texte, une étape ou une image
+  const hasCaseStudy = Boolean(
+    projet.contexte_fr || projet.role_fr || projet.resultats_fr || projet.projet_etapes.length || projet.projet_images.length,
+  );
   return {
     slug: projet.slug,
     title: pick(projet, "titre", locale),

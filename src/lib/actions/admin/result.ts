@@ -1,6 +1,6 @@
 // Réponse commune à toutes les Server Actions de l'Admin
 export type AdminActionResult =
-  | { ok: true; message: string }
+  | { ok: true; message: string; /** identifiant de l'élément créé, si besoin */ id?: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> };
 
 export const ACCESS_DENIED: AdminActionResult = {

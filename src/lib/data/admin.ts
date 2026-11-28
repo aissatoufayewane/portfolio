@@ -107,6 +107,93 @@ export async function getSkillsForAdmin() {
   };
 }
 
+export type AdminProjetSummary = {
+  id: string;
+  slug: string;
+  titre_fr: string;
+  domaine_fr: string;
+  image_couverture_url: string | null;
+  image_couverture_alt_fr: string;
+  publie: boolean;
+  phare: boolean;
+  ordre: number;
+};
+
+// Liste de TOUS les projets (publiés et masqués) + texte de la section
+export async function getProjectsListForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, projets] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en, intro_fr, intro_en")
+      .eq("cle", "projets")
+      .single(),
+    supabase
+      .from("projets")
+      .select("id, slug, titre_fr, domaine_fr, image_couverture_url, image_couverture_alt_fr, publie, phare, ordre")
+      .order("ordre")
+      .order("id"),
+  ]);
+  const firstError = [section, projets].find((r) => r.error)?.error;
+  if (firstError) failure("liste des projets", firstError);
+  return {
+    section: section.data as {
+      titre_fr: string;
+      titre_en: string | null;
+      mot_en_valeur_fr: string | null;
+      mot_en_valeur_en: string | null;
+      intro_fr: string | null;
+      intro_en: string | null;
+    },
+    projets: (projets.data ?? []) as AdminProjetSummary[],
+  };
+}
+
+export type AdminEtape = {
+  id: number;
+  titre_fr: string;
+  titre_en: string | null;
+  description_fr: string;
+  description_en: string | null;
+  ordre: number;
+};
+
+export type AdminProjet = {
+  id: string;
+  slug: string;
+  titre_fr: string;
+  titre_en: string | null;
+  domaine_fr: string;
+  domaine_en: string | null;
+  description_courte_fr: string;
+  description_courte_en: string | null;
+  outils: string[];
+  image_couverture_url: string | null;
+  image_couverture_alt_fr: string;
+  image_couverture_alt_en: string | null;
+  video_url: string | null;
+  demo_url: string | null;
+  contexte_fr: string | null;
+  contexte_en: string | null;
+  role_fr: string | null;
+  role_en: string | null;
+  resultats_fr: string | null;
+  resultats_en: string | null;
+  publie: boolean;
+  phare: boolean;
+  projet_etapes: AdminEtape[];
+};
+
+// Un projet complet avec ses étapes (ou null s'il n'existe pas)
+export async function getProjectForAdmin(id: string): Promise<AdminProjet | null> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("projets").select("*, projet_etapes(*)").eq("id", id).maybeSingle();
+  if (error) failure("projet", error);
+  if (!data) return null;
+  const projet = data as AdminProjet;
+  return { ...projet, projet_etapes: [...projet.projet_etapes].sort((a, b) => a.ordre - b.ordre || a.id - b.id) };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

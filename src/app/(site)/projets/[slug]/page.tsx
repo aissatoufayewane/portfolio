@@ -160,16 +160,22 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
           />
         </Reveal>
 
+        {/* Chaque bloc ne s'affiche que s'il a un contenu (rempli depuis l'Admin) */}
         {caseStudy ? (
           <>
-            <SectionBlock title="Contexte et objectif">
-              <p>{caseStudy.context}</p>
-            </SectionBlock>
+            {caseStudy.context && (
+              <SectionBlock title="Contexte et objectif">
+                <p>{caseStudy.context}</p>
+              </SectionBlock>
+            )}
 
-            <SectionBlock title="Mon rôle">
-              <p>{caseStudy.role}</p>
-            </SectionBlock>
+            {caseStudy.role && (
+              <SectionBlock title="Mon rôle">
+                <p>{caseStudy.role}</p>
+              </SectionBlock>
+            )}
 
+            {caseStudy.steps.length > 0 && (
             <SectionBlock title="Démarche">
               <ol className="space-y-6">
                 {caseStudy.steps.map((step, index) => (
@@ -188,10 +194,13 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
                 ))}
               </ol>
             </SectionBlock>
+            )}
 
-            <SectionBlock title="Livrables et résultats">
-              <p>{caseStudy.results}</p>
-            </SectionBlock>
+            {caseStudy.results && (
+              <SectionBlock title="Livrables et résultats">
+                <p>{caseStudy.results}</p>
+              </SectionBlock>
+            )}
           </>
         ) : (
           <p className="border-t py-10 text-muted-foreground">L&apos;étude de cas détaillée arrive bientôt.</p>
