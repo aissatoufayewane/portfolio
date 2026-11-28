@@ -38,7 +38,8 @@ export function ProjectCard({
   const Heading = compact ? "h4" : "h3";
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5">
+    // « relative » : sert de repère au lien étiré qui couvre toute la carte (voir plus bas)
+    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5">
       <div className={cn("relative overflow-hidden bg-secondary", compact ? "aspect-[16/9]" : "aspect-[4/3]")}>
         {imageUrl ? (
           <Image
@@ -88,17 +89,24 @@ export function ProjectCard({
         </ul>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
-          <Link href={href} className="inline-flex items-center gap-1 hover:underline">
+          {/* Lien « étiré » : son pseudo-élément ::after couvre toute la carte,
+              donc un clic n'importe où sur la carte ouvre l'étude de cas.
+              Un seul vrai lien = une seule annonce pour les lecteurs d'écran. */}
+          <Link
+            href={href}
+            className="inline-flex items-center gap-1 group-hover:underline after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background"
+          >
             Voir l&apos;étude de cas
             <span className="sr-only"> : {title}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           {externalUrl && (
+            // « relative z-10 » : ce lien passe au-dessus du lien étiré et reste cliquable seul
             <a
               href={externalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:underline"
+              className="relative z-10 inline-flex items-center gap-1 hover:underline"
             >
               {externalLabel ?? "Voir en ligne"}
               <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
