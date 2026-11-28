@@ -11,7 +11,8 @@ const ABOUT_CONTENT: AboutProps = {
     "Référente digitale en formation à Orange Digital Center, je fais le lien entre les besoins des entreprises et les solutions numériques. Mon atout : une double culture, technique grâce à ma formation en réseaux et télécommunications, et humaine grâce à plusieurs années de relation client. Je structure les projets, je conçois des interfaces et je crée des contenus audiovisuels, toujours à l'écoute des utilisateurs.",
   journey: [
     { label: "Réseaux et télécommunications", place: "Licence et Master, ISI Dakar", dates: "2012 – 2017" },
-    { label: "Relation client", place: "Sonatel, puis Wave Digital Finance", dates: "2018 – 2026" },
+    { label: "Conseillère commerciale", place: "Sonatel", dates: "2018 – 2020" },
+    { label: "Conseillère support client", place: "Wave Digital Finance", dates: "2022 – 2026" },
     { label: "Référente digitale", place: "Orange Digital Center", dates: "2026" },
   ],
   interests: [
