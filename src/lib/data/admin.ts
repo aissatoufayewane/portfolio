@@ -62,6 +62,51 @@ export async function getAboutForAdmin() {
   };
 }
 
+export type AdminCompetence = {
+  id: number;
+  categorie_id: number;
+  nom_fr: string;
+  nom_en: string | null;
+  niveau: "avance" | "intermediaire" | "notions" | null;
+  ordre: number;
+};
+export type AdminCategorie = {
+  id: number;
+  nom_fr: string;
+  nom_en: string | null;
+  icone: string;
+  ordre: number;
+  competences: AdminCompetence[];
+};
+
+// Données du module Compétences : section + catégories avec leurs compétences (triées)
+export async function getSkillsForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, categories] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en, intro_fr, intro_en")
+      .eq("cle", "competences")
+      .single(),
+    supabase.from("categories_competences").select("*, competences(*)").order("ordre").order("id"),
+  ]);
+  const firstError = [section, categories].find((r) => r.error)?.error;
+  if (firstError) failure("module Compétences", firstError);
+
+  const byOrder = (a: { ordre: number; id: number }, b: { ordre: number; id: number }) => a.ordre - b.ordre || a.id - b.id;
+  return {
+    section: section.data as {
+      titre_fr: string;
+      titre_en: string | null;
+      mot_en_valeur_fr: string | null;
+      mot_en_valeur_en: string | null;
+      intro_fr: string | null;
+      intro_en: string | null;
+    },
+    categories: ((categories.data ?? []) as AdminCategorie[]).map((c) => ({ ...c, competences: [...c.competences].sort(byOrder) })),
+  };
+}
+
 // Nombre de messages non lus (badge du menu)
 export async function getUnreadMessagesCount(): Promise<number> {
   const supabase = await createServerSupabase();

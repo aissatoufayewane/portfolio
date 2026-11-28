@@ -25,10 +25,16 @@ export function ConfirmDeleteButton({
   itemLabel,
   onConfirm,
   disabled,
+  title,
+  description,
 }: {
   itemLabel: string;
   onConfirm: () => void;
   disabled?: boolean;
+  /** Titre personnalisé (ex. : « Supprimer « Design » et ses 4 compétences ? ») */
+  title?: string;
+  /** Texte d'explication personnalisé */
+  description?: string;
 }) {
   return (
     <AlertDialog>
@@ -47,9 +53,9 @@ export function ConfirmDeleteButton({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Supprimer « {itemLabel} » ?</AlertDialogTitle>
+          <AlertDialogTitle>{title ?? `Supprimer « ${itemLabel} » ?`}</AlertDialogTitle>
           <AlertDialogDescription>
-            Cette action est définitive : l&apos;élément disparaîtra aussi du site.
+            {description ?? "Cette action est définitive : l'élément disparaîtra aussi du site."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
