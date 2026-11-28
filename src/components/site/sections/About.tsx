@@ -7,7 +7,6 @@ export type AboutProps = {
   /** Mot du titre affiché en italique, couleur d'accent */
   highlight?: string;
   presentation: string;
-  journey: { label: string; place: string; dates: string }[];
   interests: { label: string; icon: string }[];
   languages: { label: string; level: string }[];
 };
@@ -28,9 +27,9 @@ function renderTitle(title: string, highlight?: string) {
 const CARD = "h-full rounded-xl border bg-card p-6 text-card-foreground";
 const CARD_TITLE = "mb-4 text-[1.25rem] lg:text-[1.375rem]";
 
-// Section À propos : présentation, parcours, centres d'intérêt, langues.
+// Section À propos : présentation, centres d'intérêt, langues.
 // Tout le contenu arrive par les props, pour être branché sur la base à l'étape 9.
-export function About({ title, highlight, presentation, journey, interests, languages }: AboutProps) {
+export function About({ title, highlight, presentation, interests, languages }: AboutProps) {
   return (
     <Section id="a-propos">
       <Reveal>
@@ -38,36 +37,17 @@ export function About({ title, highlight, presentation, journey, interests, lang
       </Reveal>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Qui je suis : la plus grande carte sur ordinateur */}
-        <Reveal className="lg:col-span-2">
+        {/* Qui je suis : la plus grande carte, sur 2 colonnes et 2 rangées sur ordinateur.
+            Le parcours détaillé est dans la section « Mon parcours » (Experience.tsx). */}
+        <Reveal className="lg:col-span-2 lg:row-span-2">
           <article className={CARD}>
             <h3 className={CARD_TITLE}>Qui je suis</h3>
             <p className="max-w-prose text-muted-foreground">{presentation}</p>
           </article>
         </Reveal>
 
-        {/* Mon parcours : mini frise verticale */}
-        <Reveal className="lg:row-span-2" delay={80}>
-          <article className={CARD}>
-            <h3 className={CARD_TITLE}>Mon parcours</h3>
-            <ol className="relative ml-2 border-l border-highlight/40">
-              {journey.map((step) => (
-                <li key={step.label} className="relative mb-6 pl-6 last:mb-0">
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2 -left-[5px] size-2.5 rounded-full bg-highlight"
-                  />
-                  <p className="font-medium text-foreground">{step.label}</p>
-                  <p className="text-sm text-muted-foreground">{step.place}</p>
-                  <p className="text-sm text-highlight">{step.dates}</p>
-                </li>
-              ))}
-            </ol>
-          </article>
-        </Reveal>
-
         {/* Ce qui m'anime : centres d'intérêt en pastilles */}
-        <Reveal delay={160}>
+        <Reveal delay={80}>
           <article className={CARD}>
             <h3 className={CARD_TITLE}>Ce qui m&apos;anime</h3>
             <ul className="flex flex-wrap gap-2">
@@ -88,7 +68,7 @@ export function About({ title, highlight, presentation, journey, interests, lang
         </Reveal>
 
         {/* Langues */}
-        <Reveal delay={240}>
+        <Reveal delay={160}>
           <article className={CARD}>
             <h3 className={CARD_TITLE}>Langues</h3>
             <dl className="space-y-3">

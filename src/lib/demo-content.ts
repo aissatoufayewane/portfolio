@@ -19,18 +19,12 @@ export const HERO_CONTENT: HeroProps = {
   photoAlt: "Portrait d'Aissatou FAYE",
 };
 
-// → tables « profil » et parcours / centres d'intérêt
+// → table « profil » (présentation, centres d'intérêt, langues)
 export const ABOUT_CONTENT: AboutProps = {
   title: "À propos de moi",
   highlight: "moi",
   presentation:
     "Référente digitale en formation à Orange Digital Center, je fais le lien entre les besoins des entreprises et les solutions numériques. Mon atout : une double culture, technique grâce à ma formation en réseaux et télécommunications, et humaine grâce à plusieurs années de relation client. Je structure les projets, je conçois des interfaces et je crée des contenus audiovisuels, toujours à l'écoute des utilisateurs.",
-  journey: [
-    { label: "Réseaux et télécommunications", place: "Licence et Master, ISI Dakar", dates: "2012 – 2017" },
-    { label: "Conseillère commerciale", place: "Sonatel", dates: "2018 – 2020" },
-    { label: "Conseillère support client", place: "Wave Digital Finance", dates: "2022 – 2026" },
-    { label: "Référente digitale", place: "Orange Digital Center", dates: "2026" },
-  ],
   interests: [
     { label: "Inclusion numérique", icon: "globe" },
     { label: "Mentorat et formation continue", icon: "graduation-cap" },
