@@ -11,13 +11,13 @@
 | 1. Règles RLS de la base | 9 | 9 | 0 |
 | 2. Formulaire de contact | 7 | 7 | 0 |
 | 3. Pages et projets masqués | 3 | 3 | 0 |
-| 4. Accès à l'espace Admin | 10 | 9 | 1 (compte sans rôle admin) |
+| 4. Accès à l'espace Admin | 10 | 10 | 0 |
 | 5. Modules de l'Admin et envoi de fichiers | 30 | 30 | 0 |
 | 6. Secrets et dépendances | 6 | 6 | 0 |
 | 7. En-têtes de sécurité HTTP | 3 | 3 | 0 |
 | 8. Revérification sur le site en ligne | 5 | 5 | 0 |
 | 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
-| **Total** | **74** | **73** | **1** |
+| **Total** | **74** | **74** | **0** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -74,7 +74,7 @@ Correction nécessaire : aucune.
 | 2 | Ouvrir une autre adresse `/admin/...` sans être connecté | Redirection | Code 307 → `/admin/login` | ✅ |
 | 3 | Connexion avec un e-mail inconnu / mauvais mot de passe | Message générique, sans indiquer ce qui est faux | « E-mail ou mot de passe incorrect. » | ✅ |
 | 4 | Pages Admin indexables par Google ? | Non | Balise `noindex, nofollow` + `Disallow: /admin` dans robots.txt | ✅ |
-| 5 | Compte valide mais sans le rôle `admin` | Refusé et déconnecté | Prévu dans le code (connexion + proxy) ; test réel par l'administratrice | ⏳ |
+| 5 | Compte valide mais sans le rôle `admin` (compte de test créé dans Supabase, puis supprimé) | Refusé et déconnecté | « E-mail ou mot de passe incorrect », reste sur la page de connexion, Admin jamais affiché. Testé en ligne par Aissatou ; compte de test supprimé ensuite | ✅ |
 | 6 | Essais répétés de mots de passe | Bloqués | Limitation automatique de Supabase Auth (message « Trop de tentatives ») | ✅ |
 | 7 | Mot de passe dans le code ou sur GitHub | Jamais | Aucun ; le rôle est donné par un script SQL sans mot de passe | ✅ |
 | 8 | Connexion réelle de l'administratrice (local et en ligne) | Accès à `/admin` | Réussie, testée par Aissatou | ✅ |
@@ -197,4 +197,3 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 | Limite d'envois du formulaire de contact | Seulement le champ piège (choix validé : option A, suffisant pour un portfolio) | Limite par adresse e-mail (ex. : 3 messages / 10 min) si du spam apparaît |
 | CSP partielle | Pas de restriction des scripts (voir section 7) | CSP stricte avec nonces, au prix de pages générées à chaque visite |
 | Page 404 globale | Utilise l'option `globalNotFound`, encore marquée « expérimentale » par Next.js (documentée pour les sites à plusieurs mises en page racines) | Revoir à chaque mise à jour de Next.js |
-| Compte sans rôle admin | Protection codée, test réel à compléter (section 4, test 5) | — |
