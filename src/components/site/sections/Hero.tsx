@@ -68,18 +68,17 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
 
         {/* Zone photo (REGLES_DESIGN.md, section 6) : fondu sur mobile, arche sur ordinateur */}
         <div className="relative order-1 h-[min(100vw,30rem)] animate-in fade-in duration-300 lg:order-2 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[400px]">
-          {/* Filigrane décoratif à hauteur de la tête, en arrière-plan (sous la photo) : il n'apparaît
-              qu'autour de la photo et ne passe jamais sur le visage. Ignoré par les lecteurs d'écran. */}
+          {/* Filigrane décoratif au-dessus de la photo, sans la toucher. Ignoré par les lecteurs d'écran. */}
           <p
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[10%] z-0 text-center font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 text-center font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
           >
             Portfolio
           </p>
 
           {/* Photo : à droite et jusqu'au bord de l'écran sur mobile ; arche sur ordinateur */}
           {/* hero-photo-fade (globals.css) : la photo s'efface elle-même vers la gauche et vers le bas (mobile) */}
-          <div className="hero-photo-fade absolute top-[9%] right-[-1rem] z-[1] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
+          <div className="hero-photo-fade absolute top-[clamp(3.5rem,17vw,7rem)] right-[-1rem] z-[1] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
             {photoUrl ? (
               <Image
                 src={photoUrl}
@@ -101,7 +100,7 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
           </div>
 
           {/* Présentation posée sur le fondu, à hauteur du visage (mobile uniquement) */}
-          <div className="absolute top-[22%] left-0 z-10 w-[58%] sm:w-[50%] lg:hidden">
+          <div className="absolute top-[28%] left-0 z-10 w-[58%] sm:w-[50%] lg:hidden">
             <p className="text-sm text-muted-foreground">{dict.hero.greeting}</p>
             <p className="my-1 font-heading text-[2rem] leading-[1.1] font-medium text-foreground sm:text-[2.5rem]">{name}</p>
             <p className="text-[0.75rem] font-medium tracking-[0.12em] text-highlight uppercase">{title}</p>
