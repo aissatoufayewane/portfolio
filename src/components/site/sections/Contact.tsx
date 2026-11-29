@@ -54,7 +54,8 @@ function ContactLink({
   href: string;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
-  value: string;
+  /** Valeur affichée sous le libellé (e-mail, numéro). Sans valeur, seul le libellé s'affiche (réseaux sociaux). */
+  value?: string;
   external?: boolean;
   newTabLabel: string;
 }) {
@@ -67,10 +68,14 @@ function ContactLink({
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-highlight">
         <Icon className="size-5" aria-hidden />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm text-muted-foreground">{label}</span>
-        <span className="block truncate font-medium">{value}</span>
-      </span>
+      {value ? (
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm text-muted-foreground">{label}</span>
+          <span className="block truncate font-medium">{value}</span>
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+      )}
       <ChevronRight
         className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
         aria-hidden
@@ -117,7 +122,6 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
                     href={social.url}
                     icon={getIcon(social.icon)}
                     label={social.label}
-                    value={social.url.replace(/^https?:\/\/(www\.)?/, "")}
                     external
                     newTabLabel={newTab}
                   />
