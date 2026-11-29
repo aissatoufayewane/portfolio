@@ -68,13 +68,11 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
 
         {/* Zone photo (REGLES_DESIGN.md, section 6) : fondu sur mobile, arche sur ordinateur */}
         <div className="relative order-1 h-[min(100vw,30rem)] animate-in fade-in duration-300 lg:order-2 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[400px]">
-          {/* Filigrane décoratif à hauteur de la tête, ignoré par les lecteurs d'écran.
-              Mode clair : posé sur la photo en « produit » (mix-blend-multiply) : visible sur le fond clair
-              de la photo, presque invisible sur le visage, ce qui donne l'impression qu'il passe derrière la tête.
-              Mode sombre : glissé sous la photo (le mélange ne fonctionne pas sur fond foncé). */}
+          {/* Filigrane décoratif à hauteur de la tête, en arrière-plan (sous la photo) : il n'apparaît
+              qu'autour de la photo et ne passe jamais sur le visage. Ignoré par les lecteurs d'écran. */}
           <p
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[10%] z-20 text-center mix-blend-multiply dark:z-0 dark:mix-blend-normal font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-[10%] z-0 text-center font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
           >
             Portfolio
           </p>
