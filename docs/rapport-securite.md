@@ -16,8 +16,8 @@
 | 6. Secrets et dépendances | 6 | 6 | 0 |
 | 7. En-têtes de sécurité HTTP | 3 | 3 | 0 |
 | 8. Revérification sur le site en ligne | 5 | 5 | 0 |
-| 9. Audit Supabase (Security Advisor) | 1 | — | 1 |
-| **Total** | **74** | **72** | **2** |
+| 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
+| **Total** | **74** | **73** | **1** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -174,7 +174,7 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 
 | # | Test | Résultat | Statut |
 |---|---|---|---|
-| 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | À compléter | ⏳ |
+| 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | **0 erreur**, **1 avertissement** : « Leaked Password Protection Disabled » (vérification des mots de passe déjà volés, via HaveIBeenPwned). L'activation a été tentée : refusée, l'option est réservée aux offres payantes de Supabase (« available on Pro Plans and up »). Risque faible ici : un seul compte, inscriptions fermées, mot de passe de 12 caractères minimum imposé par l'Admin | ✅ (limite de l'offre gratuite) |
 
 ## 10. Corrections apportées pendant le projet (test → résultat → correction)
 
@@ -192,6 +192,7 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 
 | Point | Situation | Amélioration possible |
 |---|---|---|
+| Protection contre les mots de passe ayant fuité (Supabase) | Indisponible sur l'offre gratuite (seul avertissement du Security Advisor) | Passer à l'offre Pro de Supabase, ou vérifier le mot de passe auprès de HaveIBeenPwned dans le module Sécurité |
 | Double authentification (2FA) sur l'Admin | Non activée. Compensé par : mot de passe de 12 caractères minimum, ancien mot de passe revérifié, « déconnecter tous les appareils », limitation des essais par Supabase | Activer la 2FA de Supabase Auth (code sur téléphone) |
 | Limite d'envois du formulaire de contact | Seulement le champ piège (choix validé : option A, suffisant pour un portfolio) | Limite par adresse e-mail (ex. : 3 messages / 10 min) si du spam apparaît |
 | CSP partielle | Pas de restriction des scripts (voir section 7) | CSP stricte avec nonces, au prix de pages générées à chaque visite |
