@@ -23,7 +23,8 @@ import {
 // Les composants n'ont pas changé : seule la source des données change.
 // ---------------------------------------------------------------------------
 
-export type Locale = "fr" | "en";
+import type { Locale } from "@/lib/i18n";
+export type { Locale };
 
 // Choisit la version dans la langue demandée, avec le français en secours
 function pick(row: object, key: string, locale: Locale): string {
@@ -45,11 +46,10 @@ export function cvFileName(nom: string) {
   return `CV-${clean || "portfolio"}.pdf`;
 }
 
-const LEVELS: Record<string, SkillLevel> = {
-  avance: "Avancé",
-  intermediaire: "Intermédiaire",
-  notions: "Notions",
-};
+// Niveaux enregistrés dans la base ; le libellé affiché vient du dictionnaire de la langue
+const LEVELS: readonly SkillLevel[] = ["avance", "intermediaire", "notions"];
+const toLevel = (value: string | null): SkillLevel | undefined =>
+  LEVELS.includes(value as SkillLevel) ? (value as SkillLevel) : undefined;
 
 async function getSection(cle: string, locale: Locale) {
   const sections = await fetchSections();
@@ -114,7 +114,7 @@ export async function getSkillsContent(locale: Locale = "fr"): Promise<SkillsPro
       order: categorie.ordre,
       skills: categorie.competences.map((competence) => ({
         name: pick(competence, "nom", locale),
-        level: competence.niveau ? LEVELS[competence.niveau] : undefined,
+        level: toLevel(competence.niveau),
         order: competence.ordre,
       })),
     })),
@@ -170,7 +170,6 @@ export async function getExperienceContent(locale: Locale = "fr"): Promise<Exper
   return {
     title: section.title,
     highlight: section.highlight,
-    locale: locale === "en" ? "en-GB" : "fr-FR",
     items: experiences.map((experience) => ({
       title: pick(experience, "intitule", locale),
       organization: experience.organisation,

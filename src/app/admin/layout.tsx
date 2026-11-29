@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RootDocument } from "@/components/RootDocument";
 
 // Toutes les pages de l'Admin : jamais indexées par les moteurs de recherche
 export const metadata: Metadata = {
@@ -6,8 +7,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Mise en page commune à tout l'Admin (connexion comprise).
+// Mise en page racine de l'Admin (connexion comprise), toujours en français.
 // Pas d'en-tête ni de pied de page du site public.
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="flex min-h-full flex-1 flex-col">{children}</div>;
+  return (
+    <RootDocument lang="fr">
+      <div className="flex min-h-full flex-1 flex-col">{children}</div>
+    </RootDocument>
+  );
 }

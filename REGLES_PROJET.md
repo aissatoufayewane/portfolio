@@ -13,7 +13,7 @@
 | Style | Tailwind CSS | Mise en forme pilotée par les tokens de `REGLES_DESIGN.md` |
 | Composants | shadcn/ui | Boutons, formulaires, tableaux, boîtes de dialogue |
 | Icônes | lucide-react | Bibliothèque d'icônes unique |
-| Traduction | next-intl | Version française (par défaut) et anglaise |
+| Traduction | Méthode intégrée à Next.js 16 (dictionnaires, sans paquet) | Version française (par défaut) et anglaise |
 | Validation des données | Zod | Mêmes règles de validation côté formulaire et côté serveur |
 | Formulaires | React Hook Form | Gestion des champs et des messages d'erreur |
 | Lien formulaires ↔ validation | @hookform/resolvers | Relie React Hook Form aux schémas Zod (ajout validé le 28/11/2026) |
@@ -38,19 +38,18 @@ portfolio/
 ├── .env.local              Clés secrètes en local (JAMAIS envoyé sur GitHub)
 ├── .env.example            Liste des variables nécessaires, sans les valeurs
 ├── docs/                   Journal de prompts, rapport de sécurité, rapport Lighthouse
-├── messages/
-│   ├── fr.json             Textes fixes de l'interface en français (boutons, menus)
-│   └── en.json             Textes fixes de l'interface en anglais
 ├── supabase/
 │   └── migrations/         Scripts SQL de création des tables et des règles RLS
 ├── public/                 Fichiers statiques (favicon)
 └── src/
     ├── app/
-    │   ├── [locale]/       Site public (/fr/... et /en/...)
+    │   ├── (fr)/           Site public en français (/ et /projets/...) : langue par défaut
     │   │   ├── page.tsx                Page d'accueil (toutes les sections)
     │   │   ├── projets/[slug]/page.tsx Page détail d'un projet (étude de cas)
     │   │   └── not-found.tsx           Page 404 personnalisée
-    │   └── admin/          Espace Admin (protégé)
+    │   ├── en/             Site public en anglais (/en et /en/projets/...), mêmes composants
+    │   ├── global-not-found.tsx        Page 404 des adresses inconnues (FR + EN)
+    │   └── admin/          Espace Admin (protégé, en français)
     │       ├── login/      Page de connexion
     │       └── (modules)/  profil, a-propos, competences, projets, experiences,
     │                       contact, cv, apparence, seo, messages, securite
@@ -61,9 +60,9 @@ portfolio/
     ├── lib/
     │   ├── supabase/       Connexion à Supabase (client navigateur et client serveur)
     │   ├── validations/    Schémas Zod
+    │   ├── i18n/           Langues : fr.ts et en.ts (textes fixes de l'interface), locales.ts (adresses)
     │   └── utils.ts        Fonctions utilitaires
-    ├── i18n/               Configuration de next-intl
-    └── proxy.ts            Protection des routes /admin et gestion des langues (Next.js 16 : remplace middleware.ts)
+    └── proxy.ts            Protection des routes /admin (Next.js 16 : remplace middleware.ts)
 ```
 
 ## 3. Conventions de code
@@ -102,7 +101,7 @@ portfolio/
 
 ## 5. Règles de gestion du contenu
 
-- **Tout contenu visible sur le site est modifiable depuis l'Admin**, sans toucher au code. Seuls les textes fixes de l'interface (ex. : « Voir mes projets ») sont dans `messages/fr.json` et `messages/en.json`.
+- **Tout contenu visible sur le site est modifiable depuis l'Admin**, sans toucher au code. Seuls les textes fixes de l'interface (ex. : « Voir mes projets ») sont dans `src/lib/i18n/fr.ts` et `src/lib/i18n/en.ts` (mêmes clés, vérifiées par TypeScript).
 - **Bilingue** : chaque texte saisi dans l'Admin possède une version française et une version anglaise (colonnes `_fr` et `_en`). Si la version anglaise est vide, le site affiche la version française.
 - **Tables prévues** (détail validé à l'étape 8) :
 

@@ -1,25 +1,26 @@
 "use server";
 
 import { z } from "zod";
+import { getDictionary, isLocale } from "@/lib/i18n";
 import { createPublicClient } from "@/lib/supabase/public";
-import { contactSchema } from "@/lib/validations/contact";
+import { createContactSchema } from "@/lib/validations/contact";
 
 export type ContactResult =
   | { ok: true; message: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
 
-const SUCCESS = "Merci, votre message a bien été envoyé.";
-
 // Server Action : ce code s'exécute UNIQUEMENT sur le serveur.
 // Il revalide les données, car la vérification du navigateur peut être contournée.
-export async function sendContactMessage(input: unknown): Promise<ContactResult> {
-  const parsed = contactSchema.safeParse(input);
+// « locale » vient du navigateur : il est vérifié (fr ou en), sinon le français est utilisé.
+export async function sendContactMessage(input: unknown, locale?: unknown): Promise<ContactResult> {
+  const texts = getDictionary(isLocale(locale) ? locale : "fr").contactForm;
+  const parsed = createContactSchema(texts.errors).safeParse(input);
 
   if (!parsed.success) {
     // Messages simples, sans aucun détail technique (REGLES_PROJET.md, section 4)
     return {
       ok: false,
-      message: "Certains champs sont incorrects. Vérifiez le formulaire.",
+      message: texts.invalid,
       fieldErrors: z.flattenError(parsed.error).fieldErrors,
     };
   }
@@ -27,7 +28,7 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
   // Anti-spam : si le champ piège est rempli, c'est un robot.
   // On fait semblant d'accepter pour ne pas lui indiquer qu'il a été repéré.
   if (parsed.data.website) {
-    return { ok: true, message: SUCCESS };
+    return { ok: true, message: texts.success };
   }
 
   // Enregistrement dans la table « messages » avec la clé publique :
@@ -40,8 +41,8 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
 
   if (error) {
     console.error("[Contact] Enregistrement du message impossible", error);
-    return { ok: false, message: "L'envoi a échoué. Réessayez dans quelques instants." };
+    return { ok: false, message: texts.failed };
   }
 
-  return { ok: true, message: SUCCESS };
+  return { ok: true, message: texts.success };
 }

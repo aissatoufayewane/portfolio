@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/site/Section";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type HeroProps = {
@@ -39,7 +40,8 @@ function getInitials(name: string) {
 
 // Section Hero : tout le contenu arrive par les props,
 // pour être branché sur la table « profil » à l'étape 9.
-export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAlt }: HeroProps) {
+export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAlt, locale }: HeroProps & { locale: Locale }) {
+  const dict = getDictionary(locale);
   return (
     <section id="accueil" className="scroll-mt-20 py-8 lg:scroll-mt-24 lg:py-24">
       <Container className="grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
@@ -53,11 +55,11 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
           <div className="flex flex-wrap gap-4">
             {/* De vrais liens <a> avec l'apparence des boutons : ils mènent à une autre zone de la page */}
             <a href="#projets" className={cn(buttonVariants(), "no-underline")}>
-              Voir mes projets
+              {dict.hero.seeProjects}
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </a>
             <a href="#contact" className={cn(buttonVariants({ variant: "outline" }), "no-underline")}>
-              Me contacter
+              {dict.hero.contactMe}
             </a>
           </div>
         </div>

@@ -6,46 +6,35 @@ import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink } from "lucide-react"
 import { Reveal } from "@/components/site/Reveal";
 import { Container } from "@/components/site/Section";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  getAdjacentProjects,
-  getPublishedProjectBySlug,
-  getPublishedProjects,
-  getYouTubeId,
-} from "@/lib/projects";
+import { getDictionary, localePath, type Locale } from "@/lib/i18n";
+import { getAdjacentProjects, getPublishedProjectBySlug, getPublishedProjects, getYouTubeId } from "@/lib/projects";
+import { languageAlternates } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-// On vérifie le projet AVANT d'envoyer la page, pour renvoyer un vrai code 404
-// si le projet est inconnu ou masqué. Cette page peut donc attendre un court instant
-// lors de la navigation (option officielle de Next.js 16 pour ce cas).
-export const instant = false;
-// Note : en production, la toute première visite d'une adresse inconnue peut renvoyer un code 200
-// avec la page 404 et la balise « noindex » (fonctionnement documenté de Next.js 16 avec Cache Components).
-// Le contenu d'un projet masqué n'est jamais envoyé.
-
 // Les pages des projets publiés sont générées à l'avance, au moment de la construction du site
-export async function generateStaticParams() {
+export async function projectStaticParams() {
   const projects = await getPublishedProjects();
   return projects.map((project) => ({ slug: project.slug }));
 }
 
-// Titre et description de l'onglet, propres à chaque projet
-export async function generateMetadata({ params }: PageProps<"/projets/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
-  if (!project) return { title: "Page introuvable" };
+// Titre, description, adresse officielle et image de partage, propres à chaque projet et à chaque langue
+export async function projectMetadata(slug: string, locale: Locale): Promise<Metadata> {
+  const project = await getPublishedProjectBySlug(slug, locale);
+  const dict = getDictionary(locale);
+  if (!project) return { title: dict.project.notFoundTitle };
   const path = `/projets/${project.slug}`;
   return {
-    title: project.title, // complété par le modèle « %s · nom » défini dans layout.tsx
+    title: project.title, // complété par le modèle « %s · nom » défini dans la mise en page
     description: project.shortDescription,
-    // Adresse officielle de la page (évite que Google la compte en double)
-    alternates: { canonical: path },
+    // Adresse officielle de la page (évite que Google la compte en double) + versions FR / EN
+    alternates: { canonical: localePath(locale, path), languages: languageAlternates(path) },
     // Partage : l'image de couverture du projet remplace l'image générale du site
     openGraph: {
       title: project.title,
       description: project.shortDescription,
       type: "article",
-      locale: "fr_FR",
-      url: path,
+      locale: dict.meta.ogLocale,
+      url: localePath(locale, path),
       ...(project.coverUrl ? { images: [{ url: project.coverUrl, alt: project.coverAlt }] } : {}),
     },
   };
@@ -75,15 +64,17 @@ function SectionBlock({ title, children }: { title: string; children: React.Reac
   );
 }
 
-// Page détail d'un projet : l'étude de cas (CADRAGE.md, section 4)
-export default async function ProjectPage({ params }: PageProps<"/projets/[slug]">) {
-  const { slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+// Page détail d'un projet : l'étude de cas (CADRAGE.md, section 4), dans la langue de la page
+export async function ProjectView({ slug, locale }: { slug: string; locale: Locale }) {
+  const project = await getPublishedProjectBySlug(slug, locale);
 
   // Slug inconnu OU projet masqué → page 404 (un projet masqué n'est jamais accessible)
   if (!project) notFound();
 
-  const { previous, next } = await getAdjacentProjects(slug);
+  const dict = getDictionary(locale);
+  const t = dict.project;
+  const home = localePath(locale, "/");
+  const { previous, next } = await getAdjacentProjects(slug, locale);
   const caseStudy = project.caseStudy;
   const youtubeId = getYouTubeId(project.videoUrl);
 
@@ -92,19 +83,19 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
       {/* En-tête de l'étude de cas */}
       <header className="pt-8 pb-10 lg:pt-12 lg:pb-14">
         <Container>
-          <nav aria-label="Fil d'Ariane" className="mb-8 text-sm">
+          <nav aria-label={t.breadcrumb} className="mb-8 text-sm">
             <ol className="flex flex-wrap items-center gap-1 text-muted-foreground">
               <li>
-                <Link href="/" className="text-muted-foreground no-underline hover:text-highlight">
-                  Accueil
+                <Link href={home} className="text-muted-foreground no-underline hover:text-highlight">
+                  {t.home}
                 </Link>
               </li>
               <li aria-hidden="true">
                 <ChevronRight className="size-4" />
               </li>
               <li>
-                <Link href="/#projets" className="text-muted-foreground no-underline hover:text-highlight">
-                  Projets
+                <Link href={`${home}#projets`} className="text-muted-foreground no-underline hover:text-highlight">
+                  {t.projects}
                 </Link>
               </li>
               <li aria-hidden="true">
@@ -122,7 +113,7 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
             </span>
             <h1 className="mb-4 max-w-[20ch]">{project.title}</h1>
             <p className="mb-6 max-w-prose text-muted-foreground lg:text-xl">{project.shortDescription}</p>
-            <ul className="mb-8 flex flex-wrap gap-2" aria-label="Outils utilisés">
+            <ul className="mb-8 flex flex-wrap gap-2" aria-label={dict.projects.tools}>
               {project.tools.map((tool) => (
                 <li key={tool} className="rounded-full border px-3 py-1 text-sm text-muted-foreground">
                   {tool}
@@ -138,9 +129,9 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
                     rel="noopener noreferrer"
                     className={cn(buttonVariants(), "no-underline")}
                   >
-                    Voir la vidéo
+                    {dict.projects.watchVideo}
                     <ExternalLink data-icon="inline-end" aria-hidden="true" />
-                    <span className="sr-only">(s&apos;ouvre dans un nouvel onglet)</span>
+                    <span className="sr-only">{dict.common.newTab}</span>
                   </a>
                 )}
                 {project.demoUrl && (
@@ -150,9 +141,9 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
                     rel="noopener noreferrer"
                     className={cn(buttonVariants({ variant: project.videoUrl ? "outline" : "default" }), "no-underline")}
                   >
-                    Voir en ligne
+                    {dict.projects.viewOnline}
                     <ExternalLink data-icon="inline-end" aria-hidden="true" />
-                    <span className="sr-only">(s&apos;ouvre dans un nouvel onglet)</span>
+                    <span className="sr-only">{dict.common.newTab}</span>
                   </a>
                 )}
               </div>
@@ -176,57 +167,57 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
         {caseStudy ? (
           <>
             {caseStudy.context && (
-              <SectionBlock title="Contexte et objectif">
+              <SectionBlock title={t.context}>
                 <p>{caseStudy.context}</p>
               </SectionBlock>
             )}
 
             {caseStudy.role && (
-              <SectionBlock title="Mon rôle">
+              <SectionBlock title={t.role}>
                 <p>{caseStudy.role}</p>
               </SectionBlock>
             )}
 
             {caseStudy.steps.length > 0 && (
-            <SectionBlock title="Démarche">
-              <ol className="space-y-6">
-                {caseStudy.steps.map((step, index) => (
-                  <li key={step.title} className="flex gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-highlight"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <p className="font-medium text-foreground">{step.title}</p>
-                      <p className="text-sm lg:text-base">{step.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </SectionBlock>
+              <SectionBlock title={t.steps}>
+                <ol className="space-y-6">
+                  {caseStudy.steps.map((step, index) => (
+                    <li key={step.title} className="flex gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-highlight"
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <p className="font-medium text-foreground">{step.title}</p>
+                        <p className="text-sm lg:text-base">{step.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </SectionBlock>
             )}
 
             {caseStudy.results && (
-              <SectionBlock title="Livrables et résultats">
+              <SectionBlock title={t.results}>
                 <p>{caseStudy.results}</p>
               </SectionBlock>
             )}
           </>
         ) : (
-          <p className="border-t py-10 text-muted-foreground">L&apos;étude de cas détaillée arrive bientôt.</p>
+          <p className="border-t py-10 text-muted-foreground">{t.comingSoon}</p>
         )}
 
         {/* Vidéo intégrée (youtube-nocookie : pas de cookie de suivi avant la lecture) */}
         {youtubeId && (
           <Reveal>
             <section className="border-t py-10 lg:py-14">
-              <h2 className="mb-6 text-[1.5rem] lg:text-[2rem]">Vidéo</h2>
+              <h2 className="mb-6 text-[1.5rem] lg:text-[2rem]">{t.video}</h2>
               <div className="relative aspect-video overflow-hidden rounded-xl bg-secondary">
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-                  title={`Vidéo du projet ${project.title}`}
+                  title={`${t.videoTitle} ${project.title}`}
                   loading="lazy"
                   allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -241,7 +232,7 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
         {caseStudy && caseStudy.gallery.length > 0 && (
           <section className="border-t py-10 lg:py-14">
             <Reveal>
-              <h2 className="mb-6 text-[1.5rem] lg:text-[2rem]">Galerie</h2>
+              <h2 className="mb-6 text-[1.5rem] lg:text-[2rem]">{t.gallery}</h2>
             </Reveal>
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {caseStudy.gallery.map((image, index) => (
@@ -261,16 +252,16 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
         )}
 
         {/* Navigation entre les projets */}
-        <nav aria-label="Navigation entre les projets" className="border-t py-10 lg:py-14">
+        <nav aria-label={t.navigation} className="border-t py-10 lg:py-14">
           <div className="grid gap-4 sm:grid-cols-2">
             {previous ? (
               <Link
-                href={`/projets/${previous.slug}`}
+                href={localePath(locale, `/projets/${previous.slug}`)}
                 className="group flex flex-col rounded-xl border bg-card p-5 text-card-foreground no-underline transition-colors duration-200 hover:border-highlight/50"
               >
                 <span className="mb-1 flex items-center gap-1 text-sm text-muted-foreground">
                   <ArrowLeft className="size-4" aria-hidden="true" />
-                  Projet précédent
+                  {t.previous}
                 </span>
                 <span className="font-heading text-xl">{previous.title}</span>
               </Link>
@@ -279,11 +270,11 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
             )}
             {next && (
               <Link
-                href={`/projets/${next.slug}`}
+                href={localePath(locale, `/projets/${next.slug}`)}
                 className="group flex flex-col rounded-xl border bg-card p-5 text-right text-card-foreground no-underline transition-colors duration-200 hover:border-highlight/50"
               >
                 <span className="mb-1 flex items-center justify-end gap-1 text-sm text-muted-foreground">
-                  Projet suivant
+                  {t.next}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
                 <span className="font-heading text-xl">{next.title}</span>
@@ -291,9 +282,9 @@ export default async function ProjectPage({ params }: PageProps<"/projets/[slug]
             )}
           </div>
           <div className="mt-8 text-center">
-            <Link href="/#projets" className={cn(buttonVariants({ variant: "outline" }), "no-underline")}>
+            <Link href={`${home}#projets`} className={cn(buttonVariants({ variant: "outline" }), "no-underline")}>
               <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-              Retour aux projets
+              {t.back}
             </Link>
           </div>
         </nav>

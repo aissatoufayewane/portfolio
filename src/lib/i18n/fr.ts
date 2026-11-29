@@ -1,0 +1,102 @@
+// Dictionnaire FRANÇAIS : textes fixes de l'interface du site public.
+// (Les contenus — titres, présentation, projets… — viennent de la base et se modifient dans l'Admin.)
+// Le dictionnaire anglais (en.ts) doit avoir exactement les mêmes clés : TypeScript le vérifie.
+export const fr = {
+  meta: { htmlLang: "fr", ogLocale: "fr_FR", dateLocale: "fr-FR" },
+  common: {
+    newTab: "(s'ouvre dans un nouvel onglet)",
+    skipToContent: "Aller au contenu",
+    rightsReserved: "Tous droits réservés.",
+  },
+  nav: {
+    main: "Navigation principale",
+    footer: "Navigation du pied de page",
+    socials: "Réseaux sociaux",
+    links: {
+      accueil: "Accueil",
+      "a-propos": "À propos",
+      competences: "Compétences",
+      projets: "Projets",
+      parcours: "Parcours",
+      contact: "Contact",
+    },
+  },
+  menu: { open: "Ouvrir le menu", close: "Fermer le menu", label: "Menu principal" },
+  theme: { toLight: "Activer le mode clair", toDark: "Activer le mode sombre" },
+  language: { group: "Langue du site", fr: "Français", en: "English" },
+  hero: { seeProjects: "Voir mes projets", contactMe: "Me contacter" },
+  about: { whoIAm: "Qui je suis", drives: "Ce qui m'anime", languages: "Langues" },
+  skills: { levels: { avance: "Avancé", intermediaire: "Intermédiaire", notions: "Notions" } },
+  projects: {
+    otherProjects: "Autres projets",
+    featured: "Projet phare",
+    tools: "Outils utilisés",
+    caseStudy: "Voir l'étude de cas",
+    watchVideo: "Voir la vidéo",
+    viewOnline: "Voir en ligne",
+  },
+  experience: { experiences: "Expériences", formations: "Formations", today: "aujourd'hui", ongoing: "En cours" },
+  contact: {
+    email: "E-mail",
+    whatsapp: "WhatsApp",
+    downloadCv: "Télécharger mon CV",
+    sendMessage: "Envoyer un message",
+  },
+  contactForm: {
+    name: "Nom",
+    namePlaceholder: "Votre nom",
+    email: "E-mail",
+    emailPlaceholder: "nom@exemple.com",
+    message: "Message",
+    messagePlaceholder: "Parlez-moi de votre projet",
+    honeypot: "Ne pas remplir ce champ",
+    submit: "Envoyer le message",
+    sending: "Envoi en cours…",
+    success: "Merci, votre message a bien été envoyé.",
+    failed: "L'envoi a échoué. Réessayez dans quelques instants.",
+    invalid: "Certains champs sont incorrects. Vérifiez le formulaire.",
+    errors: {
+      nameMin: "Votre nom doit contenir au moins 2 caractères.",
+      nameMax: "Votre nom ne peut pas dépasser 80 caractères.",
+      email: "Saisissez une adresse e-mail valide.",
+      messageMin: "Votre message doit contenir au moins 10 caractères.",
+      messageMax: "Votre message ne peut pas dépasser 2000 caractères.",
+    },
+  },
+  project: {
+    breadcrumb: "Fil d'Ariane",
+    home: "Accueil",
+    projects: "Projets",
+    context: "Contexte et objectif",
+    role: "Mon rôle",
+    steps: "Démarche",
+    results: "Livrables et résultats",
+    comingSoon: "L'étude de cas détaillée arrive bientôt.",
+    video: "Vidéo",
+    videoTitle: "Vidéo du projet",
+    gallery: "Galerie",
+    navigation: "Navigation entre les projets",
+    previous: "Projet précédent",
+    next: "Projet suivant",
+    back: "Retour aux projets",
+    notFoundTitle: "Page introuvable",
+  },
+  notFound: {
+    title: "Page introuvable",
+    headingBefore: "Cette page s'est ",
+    headingHighlight: "égarée",
+    text: "La page que vous cherchez n'existe pas ou a été déplacée.",
+    home: "Retour à l'accueil",
+    projects: "Voir mes projets",
+  },
+  error: {
+    headingBefore: "Un petit ",
+    headingHighlight: "contretemps",
+    text: "Le contenu est momentanément indisponible. Réessayez dans quelques instants.",
+    retry: "Réessayer",
+  },
+};
+
+// Type « forme du dictionnaire » : mêmes clés, textes libres
+type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
+export type Dictionary = Shape<typeof fr>;

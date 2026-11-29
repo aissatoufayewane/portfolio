@@ -1,18 +1,19 @@
 import type { ProjectSummary } from "@/components/site/sections/Projects";
 import { getPublishedProjects } from "@/lib/data/site";
+import type { Locale } from "@/lib/i18n";
 
 // Seuls les projets PUBLIÉS sont accessibles au public (filtrés par la RLS de Supabase)
 export { getPublishedProjects };
 
 // Renvoie un projet publié, ou undefined (slug inconnu OU projet masqué)
-export async function getPublishedProjectBySlug(slug: string): Promise<ProjectSummary | undefined> {
-  const projects = await getPublishedProjects();
+export async function getPublishedProjectBySlug(slug: string, locale: Locale = "fr"): Promise<ProjectSummary | undefined> {
+  const projects = await getPublishedProjects(locale);
   return projects.find((project) => project.slug === slug);
 }
 
 // Projets précédent et suivant, pour la navigation en bas de la page détail
-export async function getAdjacentProjects(slug: string) {
-  const projects = await getPublishedProjects();
+export async function getAdjacentProjects(slug: string, locale: Locale = "fr") {
+  const projects = await getPublishedProjects(locale);
   const index = projects.findIndex((project) => project.slug === slug);
   return {
     previous: index > 0 ? projects[index - 1] : undefined,

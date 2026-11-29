@@ -1,6 +1,7 @@
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
+import { getDictionary, localePath, type Dictionary, type Locale } from "@/lib/i18n";
 
 // Étude de cas affichée sur la page détail (CADRAGE.md, section 4)
 export type CaseStudy = {
@@ -51,14 +52,15 @@ function renderTitle(title: string, highlight?: string) {
 }
 
 // Lien externe de la carte : la vidéo en priorité, sinon la démo en ligne
-function externalLink(project: ProjectSummary) {
-  if (project.videoUrl) return { externalUrl: project.videoUrl, externalLabel: "Voir la vidéo" };
-  if (project.demoUrl) return { externalUrl: project.demoUrl, externalLabel: "Voir en ligne" };
+function externalLink(project: ProjectSummary, dict: Dictionary) {
+  if (project.videoUrl) return { externalUrl: project.videoUrl, externalLabel: dict.projects.watchVideo };
+  if (project.demoUrl) return { externalUrl: project.demoUrl, externalLabel: dict.projects.viewOnline };
   return {};
 }
 
 // Section Projets : projets phares en grand format, puis « Autres projets » en version compacte.
-export function Projects({ title, highlight, intro, projects }: ProjectsProps) {
+export function Projects({ title, highlight, intro, projects, locale }: ProjectsProps & { locale: Locale }) {
+  const dict = getDictionary(locale);
   // Règle du brief : un projet masqué n'apparaît JAMAIS sur le site public
   const visible = projects.filter((project) => project.published).sort((a, b) => a.order - b.order);
   const featured = visible.filter((project) => project.featured);
@@ -80,11 +82,12 @@ export function Projects({ title, highlight, intro, projects }: ProjectsProps) {
                 domain={project.domain}
                 description={project.shortDescription}
                 tools={project.tools}
-                href={`/projets/${project.slug}`}
+                href={localePath(locale, `/projets/${project.slug}`)}
                 imageUrl={project.coverUrl}
                 imageAlt={project.coverAlt}
                 featured
-                {...externalLink(project)}
+                locale={locale}
+                {...externalLink(project, dict)}
               />
             </Reveal>
           ))}
@@ -94,7 +97,7 @@ export function Projects({ title, highlight, intro, projects }: ProjectsProps) {
       {others.length > 0 && (
         <>
           <Reveal>
-            <h3 className="mt-16 mb-6">Autres projets</h3>
+            <h3 className="mt-16 mb-6">{dict.projects.otherProjects}</h3>
           </Reveal>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((project, index) => (
@@ -104,11 +107,12 @@ export function Projects({ title, highlight, intro, projects }: ProjectsProps) {
                   domain={project.domain}
                   description={project.shortDescription}
                   tools={project.tools}
-                  href={`/projets/${project.slug}`}
+                  href={localePath(locale, `/projets/${project.slug}`)}
                   imageUrl={project.coverUrl}
                   imageAlt={project.coverAlt}
                   compact
-                  {...externalLink(project)}
+                  locale={locale}
+                  {...externalLink(project, dict)}
                 />
               </Reveal>
             ))}

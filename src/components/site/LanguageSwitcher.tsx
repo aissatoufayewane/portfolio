@@ -1,31 +1,45 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LOCALES, localePath, stripLocale, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
-// Sélecteur de langue FR / EN.
-// PROVISOIRE : visuel uniquement. Le changement de langue réel sera branché avec next-intl.
-export function LanguageSwitcher({ className }: { className?: string }) {
-  const current = "fr";
+// Sélecteur de langue FR / EN : de vrais liens qui gardent la même page
+// (sur /projets/clip-birima, « EN » mène à /en/projets/clip-birima).
+export function LanguageSwitcher({
+  locale,
+  labels,
+  className,
+}: {
+  locale: Locale;
+  labels: { group: string; fr: string; en: string };
+  className?: string;
+}) {
+  const pathname = usePathname();
+  const basePath = stripLocale(pathname || "/");
 
   return (
-    <div
-      role="group"
-      aria-label="Langue du site"
-      className={cn("inline-flex h-11 items-center rounded-full border p-1 text-sm", className)}
-    >
-      {(["fr", "en"] as const).map((lang) => (
-        <button
-          key={lang}
-          type="button"
-          aria-pressed={lang === current}
-          className={cn(
-            "h-9 min-w-11 cursor-pointer rounded-full px-3 font-medium uppercase transition-colors duration-200",
-            lang === current
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {lang}
-        </button>
-      ))}
-    </div>
+    <nav aria-label={labels.group} className={cn("inline-flex h-11 items-center rounded-full border p-1 text-sm", className)}>
+      {LOCALES.map((lang) => {
+        const active = lang === locale;
+        return (
+          <Link
+            key={lang}
+            href={localePath(lang, basePath)}
+            hrefLang={lang}
+            lang={lang}
+            aria-current={active ? "true" : undefined}
+            aria-label={labels[lang]}
+            className={cn(
+              "flex h-9 min-w-11 items-center justify-center rounded-full px-3 font-medium uppercase no-underline transition-colors duration-200",
+              active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {lang}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Star } from "lucide-react";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type ProjectCardProps = {
@@ -17,6 +18,7 @@ export type ProjectCardProps = {
   featured?: boolean;
   /** Version plus petite, pour la liste « Autres projets » */
   compact?: boolean;
+  locale: Locale;
 };
 
 // Carte projet (REGLES_DESIGN.md, section 5) :
@@ -33,7 +35,9 @@ export function ProjectCard({
   externalLabel,
   featured = false,
   compact = false,
+  locale,
 }: ProjectCardProps) {
+  const dict = getDictionary(locale);
   // Hiérarchie des titres : h3 pour les projets phares, h4 sous le sous-titre « Autres projets »
   const Heading = compact ? "h4" : "h3";
 
@@ -59,7 +63,7 @@ export function ProjectCard({
         {featured && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-card/90 px-3 py-1 text-xs font-medium text-highlight">
             <Star className="size-3.5" aria-hidden="true" />
-            Projet phare
+            {dict.projects.featured}
           </span>
         )}
       </div>
@@ -80,7 +84,7 @@ export function ProjectCard({
           {description}
         </p>
 
-        <ul className="mb-6 flex flex-wrap gap-2" aria-label="Outils utilisés">
+        <ul className="mb-6 flex flex-wrap gap-2" aria-label={dict.projects.tools}>
           {tools.map((tool) => (
             <li key={tool} className="rounded-full border px-3 py-1 text-sm text-muted-foreground">
               {tool}
@@ -96,7 +100,7 @@ export function ProjectCard({
             href={href}
             className="inline-flex items-center gap-1 group-hover:underline after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background"
           >
-            Voir l&apos;étude de cas
+            {dict.projects.caseStudy}
             <span className="sr-only"> : {title}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
@@ -108,8 +112,8 @@ export function ProjectCard({
               rel="noopener noreferrer"
               className="relative z-10 inline-flex items-center gap-1 hover:underline"
             >
-              {externalLabel ?? "Voir en ligne"}
-              <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
+              {externalLabel ?? dict.projects.viewOnline}
+              <span className="sr-only"> {dict.common.newTab}</span>
               <ExternalLink className="size-4" aria-hidden="true" />
             </a>
           )}

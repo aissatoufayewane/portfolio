@@ -3,6 +3,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
 import { buttonVariants } from "@/components/ui/button";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { getIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -48,12 +49,14 @@ function ContactLink({
   label,
   value,
   external = false,
+  newTabLabel,
 }: {
   href: string;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
   value: string;
   external?: boolean;
+  newTabLabel: string;
 }) {
   return (
     <a
@@ -72,14 +75,16 @@ function ContactLink({
         className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
         aria-hidden
       />
-      {external && <span className="sr-only">(s&apos;ouvre dans un nouvel onglet)</span>}
+      {external && <span className="sr-only">{newTabLabel}</span>}
     </a>
   );
 }
 
 // Section Contact : coordonnées cliquables + formulaire protégé.
-export function Contact({ title, highlight, intro, email, whatsapp, socials, cvUrl }: ContactProps) {
+export function Contact({ title, highlight, intro, email, whatsapp, socials, cvUrl, locale }: ContactProps & { locale: Locale }) {
   const whatsappDigits = whatsapp.replace(/\D/g, "");
+  const dict = getDictionary(locale);
+  const newTab = dict.common.newTab;
 
   return (
     <Section id="contact">
@@ -94,15 +99,16 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
           <Reveal delay={80}>
             <ul className="space-y-3">
               <li>
-                <ContactLink href={`mailto:${email}`} icon={Mail} label="E-mail" value={email} />
+                <ContactLink href={`mailto:${email}`} icon={Mail} label={dict.contact.email} value={email} newTabLabel={newTab} />
               </li>
               <li>
                 <ContactLink
                   href={`https://wa.me/${whatsappDigits}`}
                   icon={MessageCircle}
-                  label="WhatsApp"
+                  label={dict.contact.whatsapp}
                   value={formatPhone(whatsapp)}
                   external
+                  newTabLabel={newTab}
                 />
               </li>
               {socials.map((social) => (
@@ -113,6 +119,7 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
                     label={social.label}
                     value={social.url.replace(/^https?:\/\/(www\.)?/, "")}
                     external
+                    newTabLabel={newTab}
                   />
                 </li>
               ))}
@@ -127,7 +134,7 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
                 className={cn(buttonVariants({ variant: "outline" }), "mt-6 no-underline")}
               >
                 <Download data-icon="inline-start" aria-hidden="true" />
-                Télécharger mon CV
+                {dict.contact.downloadCv}
               </a>
             </Reveal>
           )}
@@ -135,8 +142,8 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
 
         <Reveal delay={120}>
           <div className="rounded-xl border bg-card p-6 text-card-foreground lg:p-8">
-            <h3 className="mb-6 text-[1.25rem] lg:text-[1.5rem]">Envoyer un message</h3>
-            <ContactForm />
+            <h3 className="mb-6 text-[1.25rem] lg:text-[1.5rem]">{dict.contact.sendMessage}</h3>
+            <ContactForm locale={locale} texts={dict.contactForm} />
           </div>
         </Reveal>
       </div>

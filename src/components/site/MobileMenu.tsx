@@ -7,13 +7,22 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
-import { NAV_LINKS } from "@/components/site/nav-links";
+import type { Locale } from "@/lib/i18n/locales";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+type MobileMenuProps = {
+  siteName: string;
+  locale: Locale;
+  links: { href: string; label: string }[];
+  labels: { open: string; close: string; label: string; nav: string };
+  languageLabels: { group: string; fr: string; en: string };
+  themeLabels: { toLight: string; toDark: string };
+};
+
 // Menu mobile (< 1024 px) : panneau plein écran.
 // Accessibilité : fermeture avec Échap, focus gardé dans le panneau, focus rendu au bouton à la fermeture.
-export function MobileMenu({ siteName }: { siteName: string }) {
+export function MobileMenu({ siteName, locale, links, labels, languageLabels, themeLabels }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -64,7 +73,7 @@ export function MobileMenu({ siteName }: { siteName: string }) {
         ref={triggerRef}
         variant="ghost"
         size="icon"
-        aria-label="Ouvrir le menu"
+        aria-label={labels.open}
         aria-expanded={open}
         aria-controls="menu-mobile"
         onClick={() => setOpen(true)}
@@ -80,19 +89,19 @@ export function MobileMenu({ siteName }: { siteName: string }) {
           ref={panelRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Menu principal"
+          aria-label={labels.label}
           className="fixed inset-0 z-50 flex flex-col bg-background px-4 animate-in fade-in duration-200 sm:px-8"
         >
           <div className="flex h-16 items-center justify-between">
             <span className="font-heading text-xl">{siteName}</span>
-            <Button variant="ghost" size="icon" aria-label="Fermer le menu" onClick={() => setOpen(false)}>
+            <Button variant="ghost" size="icon" aria-label={labels.close} onClick={() => setOpen(false)}>
               <X aria-hidden="true" />
             </Button>
           </div>
 
-          <nav aria-label="Navigation principale" className="flex-1 pt-8">
+          <nav aria-label={labels.nav} className="flex-1 pt-8">
             <ul className="flex flex-col gap-2">
-              {NAV_LINKS.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -107,8 +116,8 @@ export function MobileMenu({ siteName }: { siteName: string }) {
           </nav>
 
           <div className="flex items-center justify-between border-t py-6">
-            <LanguageSwitcher />
-            <ThemeToggle />
+            <LanguageSwitcher locale={locale} labels={languageLabels} />
+            <ThemeToggle labels={themeLabels} />
           </div>
         </div>,
         document.body,

@@ -1,8 +1,10 @@
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { getIcon } from "@/lib/icons";
 
-export type SkillLevel = "Avancé" | "Intermédiaire" | "Notions";
+// Niveau enregistré dans la base ; le libellé affiché (« Avancé », « Advanced »…) vient du dictionnaire
+export type SkillLevel = "avance" | "intermediaire" | "notions";
 
 export type SkillCategory = {
   name: string;
@@ -35,7 +37,8 @@ const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
 // Section Compétences : une carte par catégorie, compétences en pastilles,
 // niveau facultatif affiché en texte discret (pas de barres de progression).
-export function Skills({ title, highlight, intro, categories }: SkillsProps) {
+export function Skills({ title, highlight, intro, categories, locale }: SkillsProps & { locale: Locale }) {
+  const levels = getDictionary(locale).skills.levels;
   return (
     <Section id="competences" className="bg-card/50">
       <Reveal>
@@ -63,7 +66,7 @@ export function Skills({ title, highlight, intro, categories }: SkillsProps) {
                     >
                       {skill.name}
                       {skill.level && (
-                        <span className="text-xs text-muted-foreground">· {skill.level}</span>
+                        <span className="text-xs text-muted-foreground">· {levels[skill.level]}</span>
                       )}
                     </li>
                   ))}

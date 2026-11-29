@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
 import { Fraunces, Inter, Playfair_Display, Poppins } from "next/font/google";
 import { fetchApparence } from "@/lib/data/content";
-import { getSeoContent, getSiteIdentity } from "@/lib/data/site";
-import { getSiteUrl } from "@/lib/site-url";
-import "./globals.css";
+import "@/app/globals.css";
 
 // Les 4 polices autorisées (REGLES_DESIGN.md, section 3). Le choix actif est fait dans l'Admin
 // (module Apparence). Le navigateur ne télécharge que les polices réellement utilisées ;
@@ -41,28 +38,6 @@ const inter = Inter({
   preload: false,
 });
 
-// Titre, description et image de partage : lus dans la table « seo » (module SEO de l'Admin)
-export async function generateMetadata(): Promise<Metadata> {
-  const [seo, identity] = await Promise.all([getSeoContent(), getSiteIdentity()]);
-  return {
-    // Adresse du site : transforme les chemins (/projets/…) en adresses complètes pour Google et les réseaux
-    metadataBase: new URL(getSiteUrl()),
-    // « template » : les autres pages affichent « Titre de la page · Nom »
-    title: { default: seo.title, template: `%s · ${identity.name}` },
-    description: seo.description,
-    alternates: { canonical: "/" },
-    openGraph: {
-      title: seo.title,
-      description: seo.description,
-      type: "website",
-      locale: "fr_FR",
-      url: "/",
-      siteName: identity.name,
-      ...(seo.imageUrl ? { images: [{ url: seo.imageUrl }] } : {}),
-    },
-  };
-}
-
 // Applique le thème clair/sombre AVANT l'affichage, pour éviter un flash de couleur.
 // 1. le choix du visiteur (bouton lune/soleil) s'il existe ;
 // 2. sinon le thème par défaut choisi dans l'Admin (systeme / clair / sombre).
@@ -80,19 +55,22 @@ function themeScript(defaultTheme: string) {
 `;
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+// Structure HTML commune aux trois mises en page racines : site français, site anglais, Admin.
+// « lang » indique la langue de la page aux lecteurs d'écran et aux moteurs de recherche.
+export async function RootDocument({ lang, children }: { lang: string; children: React.ReactNode }) {
   // Réglages du module Apparence (couleur, polices, thème par défaut), mis en cache
   const apparence = await fetchApparence();
 
   return (
     <html
-      lang="fr"
+      lang={lang}
       suppressHydrationWarning
       data-couleur={apparence.couleur_principale}
       data-police-titres={apparence.police_titres}
       data-police-texte={apparence.police_texte}
       className={`${playfair.variable} ${fraunces.variable} ${poppins.variable} ${inter.variable} h-full antialiased`}
     >
+      {/* eslint-disable-next-line @next/next/no-head-element -- App Router : <head> est autorisé dans la structure racine (la règle vise l'ancien « pages/ ») */}
       <head>
         {/* Recommandation de la doc Next.js : le script ne s'exécute qu'au chargement de la page
             (text/javascript côté serveur) et React l'ignore lors des navigations (text/plain côté client). */}

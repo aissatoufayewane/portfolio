@@ -15,7 +15,10 @@ const getIsDark = () => document.documentElement.classList.contains("dark");
 const getServerIsDark = () => false;
 
 // Bouton qui bascule entre le mode clair et le mode sombre, et mémorise le choix
-export function ThemeToggle() {
+// (L'Admin, toujours en français, utilise les libellés par défaut.)
+const DEFAULT_LABELS = { toLight: "Activer le mode clair", toDark: "Activer le mode sombre" };
+
+export function ThemeToggle({ labels = DEFAULT_LABELS }: { labels?: { toLight: string; toDark: string } }) {
   const isDark = useSyncExternalStore(subscribe, getIsDark, getServerIsDark);
 
   function toggleTheme() {
@@ -33,7 +36,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       onClick={toggleTheme}
-      aria-label={isDark ? "Activer le mode clair" : "Activer le mode sombre"}
+      aria-label={isDark ? labels.toLight : labels.toDark}
     >
       {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
     </Button>

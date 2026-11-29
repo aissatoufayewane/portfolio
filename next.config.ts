@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     // pour le CV en PDF de 4 Mo maximum, + la marge du formulaire. Les limites réelles
     // (images : 2 Mo, CV : 4 Mo) sont vérifiées dans le code et par les buckets Supabase.
     serverActions: { bodySizeLimit: "4.5mb" },
+    // Page 404 globale (app/global-not-found.tsx) : nécessaire car le site a trois mises en page
+    // racines (français, anglais, Admin) ; elle couvre les adresses qui ne correspondent à aucune page.
+    globalNotFound: true,
   },
   images: {
     remotePatterns: supabaseHost

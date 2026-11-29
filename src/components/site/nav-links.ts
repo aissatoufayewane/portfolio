@@ -1,11 +1,12 @@
-// Libellés fixes de l'interface : ils iront dans les fichiers de traduction (messages/fr.json, messages/en.json)
-// quand le site deviendra bilingue. Le NOM affiché vient, lui, de la table « profil ».
-// Les liens commencent par « / » pour fonctionner depuis toutes les pages (accueil, page projet, 404).
-export const NAV_LINKS = [
-  { href: "/#accueil", label: "Accueil" },
-  { href: "/#a-propos", label: "À propos" },
-  { href: "/#competences", label: "Compétences" },
-  { href: "/#projets", label: "Projets" },
-  { href: "/#parcours", label: "Parcours" },
-  { href: "/#contact", label: "Contact" },
-] as const;
+import { localePath, type Dictionary, type Locale } from "@/lib/i18n";
+
+// Sections de la page d'accueil (identifiants des ancres, identiques dans les deux langues).
+// Les libellés viennent du dictionnaire de la langue ; le NOM affiché vient de la table « profil ».
+const SECTION_IDS = ["accueil", "a-propos", "competences", "projets", "parcours", "contact"] as const;
+
+// Les liens commencent par l'adresse de l'accueil pour fonctionner depuis toutes les pages
+// (accueil, page projet, 404) : « /#projets » en français, « /en#projets » en anglais.
+export function getNavLinks(locale: Locale, dict: Dictionary) {
+  const home = localePath(locale, "/");
+  return SECTION_IDS.map((id) => ({ href: `${home}#${id}`, label: dict.nav.links[id] }));
+}
