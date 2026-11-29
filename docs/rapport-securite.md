@@ -1,9 +1,33 @@
 # Mini rapport de sécurité
 
-> Livrable de l'étape 13 du brief (test → résultat → correction). Ce rapport est complété au fil du projet.
-> Tous les tests sont réalisés **uniquement sur ce projet**.
+> Livrable de l'étape 13 du brief (test → résultat → correction).
+> Tous les tests sont réalisés **uniquement sur ce projet** (site https://aissatoufaye.vercel.app et sa base Supabase).
+> Aucun test n'a supprimé ou modifié de vraies données : les tests d'attaque visent des données de test créées pour l'occasion.
 
-## 1. Règles RLS de la base Supabase (étape 9, 28/11/2026)
+## Synthèse (29/11/2026)
+
+| Domaine | Tests | Réussis | À compléter |
+|---|---|---|---|
+| 1. Règles RLS de la base | 9 | 9 | 0 |
+| 2. Formulaire de contact | 7 | 7 | 0 |
+| 3. Pages et projets masqués | 3 | 3 | 0 |
+| 4. Accès à l'espace Admin | 10 | 9 | 1 (compte sans rôle admin) |
+| 5. Modules de l'Admin et envoi de fichiers | 30 | 30 | 0 |
+| 6. Secrets et dépendances | 6 | 6 | 0 |
+| 7. En-têtes de sécurité HTTP | 3 | 3 | 0 |
+| 8. Revérification sur le site en ligne | 5 | 5 | 0 |
+| 9. Audit Supabase (Security Advisor) | 1 | — | 1 |
+| **Total** | **74** | **72** | **2** |
+
+**Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
+
+**Défense en profondeur** : une action sur l'Admin doit franchir quatre verrous indépendants.
+1. `src/proxy.ts` : toute page `/admin/*` sans session admin est redirigée vers `/admin/login`.
+2. La mise en page protégée de l'Admin revérifie la session et le rôle `admin` côté serveur.
+3. Chaque Server Action commence par `requireAdmin()` : une Server Action est une adresse publique, elle revérifie donc tout.
+4. La RLS de la base refuse toute écriture sans le rôle `admin`, même si les trois verrous précédents étaient contournés.
+
+## 1. Règles RLS de la base Supabase (étape 9)
 
 Méthode : un script se comporte comme un **visiteur malveillant** qui utilise la clé publique directement,
 sans passer par le site (le cas le plus défavorable).
@@ -22,56 +46,42 @@ sans passer par le site (le cas le plus défavorable).
 
 Correction nécessaire : aucune.
 
-## 2. Formulaire de contact (étape 6)
+## 2. Formulaire de contact (étapes 6 et 12)
 
 | # | Test | Attendu | Résultat | Statut |
 |---|---|---|---|---|
-| 1 | Envoi vide | Erreurs affichées, pas d'envoi | 3 erreurs en français | ✅ |
+| 1 | Envoi vide | Erreurs affichées, pas d'envoi | 3 erreurs affichées sous les champs | ✅ |
 | 2 | E-mail invalide (côté serveur, sans le navigateur) | Refusé | Refusé | ✅ |
 | 3 | Message trop court (côté serveur) | Refusé | Refusé | ✅ |
 | 4 | Code `<script>` dans le nom | Traité comme du texte | Accepté comme texte, jamais exécuté (React échappe l'affichage) | ✅ |
 | 5 | Champ piège (honeypot) rempli | Ignoré en silence | Ignoré | ✅ |
+| 6 | Version anglaise : données invalides envoyées directement au serveur | Refusées, messages en anglais | « Some fields are incorrect… », une erreur par champ | ✅ |
+| 7 | Langue invalide envoyée au serveur (`"<script>"` au lieu de `fr` / `en`) | Valeur ignorée | Le serveur utilise le français, sans erreur | ✅ |
 
-## 3. Secrets
-
-| # | Test | Résultat | Statut |
-|---|---|---|---|
-| 1 | `.env.local` exclu de Git | `git check-ignore` confirme l'exclusion | ✅ |
-| 2 | Clé `service_role` utilisée dans le code | Jamais utilisée : seule la clé publique sert, la sécurité repose sur la RLS | ✅ |
-
-## 4. Pages et projets masqués (étape 7)
+## 3. Pages et projets masqués (étape 7)
 
 | # | Test | Résultat | Statut |
 |---|---|---|---|
-| 1 | Adresse inconnue | Page 404 personnalisée | ✅ |
+| 1 | Adresse inconnue (`/de`, `/en/blog`) | Page 404 personnalisée (français + anglais) | ✅ |
 | 2 | Adresse d'un projet masqué | Page 404 ; le contenu du projet n'est jamais envoyé | ✅ |
-| 3 | Première visite d'une adresse de projet inconnue en production | Code 200 + page 404 + balise `noindex` (fonctionnement documenté de Next.js 16), puis 404 aux visites suivantes | ⚠️ accepté |
+| 3 | Première visite d'une adresse de projet inconnue en production | Code 404 dès la première visite (FR et EN). Auparavant : code 200 + page 404 + `noindex` ; résolu par la nouvelle structure bilingue | ✅ |
 
-## 5. Accès à l'espace Admin (étape 10)
-
-Protection en trois verrous indépendants (défense en profondeur) :
-1. `src/proxy.ts` : redirige toute page `/admin/*` sans session admin vers `/admin/login` ;
-2. mise en page protégée : revérifie session + rôle `admin` côté serveur ;
-3. RLS de la base : refuse toute écriture sans le rôle `admin`.
+## 4. Accès à l'espace Admin (étapes 10 et 12)
 
 | # | Test | Attendu | Résultat | Statut |
 |---|---|---|---|---|
 | 1 | Ouvrir `/admin` sans être connecté | Redirection vers la connexion | Code 307 → `/admin/login` | ✅ |
 | 2 | Ouvrir une autre adresse `/admin/...` sans être connecté | Redirection | Code 307 → `/admin/login` | ✅ |
 | 3 | Connexion avec un e-mail inconnu / mauvais mot de passe | Message générique, sans indiquer ce qui est faux | « E-mail ou mot de passe incorrect. » | ✅ |
-| 4 | Pages Admin indexables par Google ? | Non | Balise `noindex, nofollow` présente | ✅ |
-| 5 | Compte valide mais sans le rôle `admin` | Refusé et déconnecté | Prévu dans le code (connexion + proxy) | ⏳ à tester |
-| 6 | Essais répétés de mots de passe | Bloqués | Limitation automatique de Supabase Auth (message « Trop de tentatives ») | ✅ intégré |
+| 4 | Pages Admin indexables par Google ? | Non | Balise `noindex, nofollow` + `Disallow: /admin` dans robots.txt | ✅ |
+| 5 | Compte valide mais sans le rôle `admin` | Refusé et déconnecté | Prévu dans le code (connexion + proxy) ; test réel par l'administratrice | ⏳ |
+| 6 | Essais répétés de mots de passe | Bloqués | Limitation automatique de Supabase Auth (message « Trop de tentatives ») | ✅ |
 | 7 | Mot de passe dans le code ou sur GitHub | Jamais | Aucun ; le rôle est donné par un script SQL sans mot de passe | ✅ |
-
 | 8 | Connexion réelle de l'administratrice (local et en ligne) | Accès à `/admin` | Réussie, testée par Aissatou | ✅ |
 | 9 | Déconnexion puis retour sur `/admin` | Redirection vers la connexion | Réussie, testée par Aissatou | ✅ |
 | 10 | Inscriptions publiques | Désactivées | Option « Allow new users to sign up » désactivée dans Supabase | ✅ |
 
-## 6. Modules de l'Admin et envoi de fichiers (étape 12)
-
-Chaque Server Action de l'Admin commence par `requireAdmin()` (verrou n°4) : une Server Action est une adresse publique,
-elle revérifie donc la session et le rôle `admin` avant toute écriture. La RLS vérifie ensuite une dernière fois.
+## 5. Modules de l'Admin et envoi de fichiers (étape 12)
 
 | # | Test | Attendu | Résultat | Statut |
 |---|---|---|---|---|
@@ -94,7 +104,7 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 | 17 | SEO : titre de 75 caractères (limite 70) | Refusé | Formulaire : « 70 caractères maximum », curseur placé sur le champ. Appel direct au serveur (titre 75, description 200) : refusé avec une erreur par champ. La base impose aussi ces limites (`CHECK`) | ✅ |
 | 18 | SEO : faux fichier image (signature `.exe`, nommé `partage.png`, type `image/png`) | Refusé par le serveur | Le navigateur le laisse passer (il ne voit que le type déclaré) ; le serveur le refuse en lisant les premiers octets | ✅ |
 | 19 | SEO : retrait de l'image de partage | Fichier supprimé du stockage, balise retirée | Ancienne image en erreur (400), balise `og:image` absente de la page | ✅ |
-| 20 | `robots.txt` et plan du site | `/admin` exclu, projets masqués absents | `Disallow: /admin` ; `sitemap.xml` = accueil + 7 projets publiés, le projet masqué n'y figure pas. (robots.txt n'est qu'une consigne : l'Admin reste protégé par la connexion) | ✅ |
+| 20 | `robots.txt` et plan du site | `/admin` exclu, projets masqués absents | `Disallow: /admin` ; `sitemap.xml` = accueil + projets publiés en FR et EN, le projet masqué n'y figure pas. (robots.txt n'est qu'une consigne : l'Admin reste protégé par la connexion) | ✅ |
 | 21 | Messages : message envoyé avec `<script>alert(1)</script><img src=x onerror=alert(2)>` (injection de code, « XSS ») | Affiché comme du texte, rien ne s'exécute | Texte visible tel quel dans l'Admin ; aucune balise `script` ni `img` créée dans la page (React échappe le texte) | ✅ |
 | 22 | Messages : lecture et modification avec la clé publique (API Supabase, sans session) | Refusées | Lecture : 401 ; modification d'un message de test : 401 (droit `select` retiré au public + RLS) | ✅ |
 | 23 | Messages : suppression d'un message de test sans être connectée (appel direct de la Server Action) | Refusée | Redirection vers la connexion (307) par `proxy.ts` ; le message est toujours là | ✅ |
@@ -108,7 +118,82 @@ elle revérifie donc la session et le rôle `admin` avant toute écriture. La RL
 
 > Les tests 29 et 30 ont été réalisés par l'administratrice elle-même : l'assistant IA n'a jamais saisi de mot de passe (règle de sécurité du projet).
 
-## À compléter
+## 6. Secrets et dépendances (étape 13)
 
-- Tests des modules suivants (étape 12)
-- Vérification qu'aucune clé n'apparaît sur GitHub ni dans le navigateur (étape 13)
+| # | Test | Méthode | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | `.env.local` exclu de Git | `git check-ignore .env.local` | Exclu | ✅ |
+| 2 | Fichier `.env` envoyé un jour sur GitHub | Liste de tous les fichiers de **tout l'historique** (32 commits) | Aucun (seul `.env.example`, sans valeurs) | ✅ |
+| 3 | Clé ou mot de passe dans l'historique GitHub | Recherche dans les 32 commits : clé secrète `sb_secret_`, jeton JWT `eyJ…`, `service_role`, `password = "…"` | 0 correspondance | ✅ |
+| 4 | Clé secrète dans le code envoyé au navigateur | Téléchargement des 15 fichiers JavaScript du site en ligne (810 Ko) et recherche des mêmes motifs | 0 correspondance. Même la clé **publique** n'y figure pas : toutes les lectures Supabase passent par le serveur | ✅ |
+| 5 | Clé `service_role` utilisée dans le code | Recherche dans le code | Jamais utilisée : seule la clé publique sert, la sécurité repose sur la RLS | ✅ |
+| 6 | Failles connues dans les dépendances | `npm audit` (625 paquets) | 0 vulnérabilité (ni faible, ni moyenne, ni haute, ni critique) | ✅ |
+
+**Pourquoi la clé publique n'est pas un secret** : elle est faite pour être visible. Elle ne donne que les droits d'un visiteur,
+et la RLS (section 1) décide ligne par ligne de ce qu'un visiteur peut lire ou écrire. La clé secrète (`service_role`),
+qui contourne la RLS, n'est utilisée nulle part.
+
+## 7. En-têtes de sécurité HTTP (étape 13)
+
+Constat avant correction : seul `Strict-Transport-Security` (HTTPS obligatoire) était envoyé, ajouté automatiquement par Vercel.
+Correction : ajout des en-têtes suivants dans `next.config.ts`, pour toutes les pages.
+
+| En-tête | Valeur | Protège contre |
+|---|---|---|
+| `Content-Security-Policy` | `frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'` | Affichage du site dans un cadre piégé (clickjacking), objets intégrés, détournement des liens et des formulaires |
+| `X-Frame-Options` | `DENY` | Clickjacking (anciens navigateurs) |
+| `X-Content-Type-Options` | `nosniff` | Un fichier interprété comme un autre type (ex. : une « image » exécutée comme du code) |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Fuite de l'adresse complète des pages vers les autres sites |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), browsing-topics=()` | Utilisation de la caméra, du micro ou de la position par un script |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` (Vercel) | Connexion non chiffrée |
+
+| # | Test | Résultat | Statut |
+|---|---|---|---|
+| 1 | En-têtes présents sur le site en ligne | Les 6 en-têtes présents sur `/`, `/en` et l'Admin | ✅ |
+| 2 | Rien n'est cassé | Thème clair / sombre, images Supabase, Admin : aucune erreur « Content Security Policy » dans la console | ✅ |
+| 3 | Pages toujours préparées à l'avance | `/` et `/en` restent statiques au build | ✅ |
+
+**Choix assumé : une CSP « légère »**. Une CSP stricte sur les scripts (`script-src`) bloquerait les petits scripts intégrés
+dont Next.js a besoin, sauf à utiliser des « nonces » (signature unique par visite). Les nonces obligent à générer chaque page
+à chaque visite : le site perdrait sa rapidité (pages statiques). Le risque principal qu'elle couvre, l'injection de code,
+est déjà traité : React affiche toujours les textes comme du texte (tests 2.4 et 5.21) et toutes les saisies sont validées.
+La vidéo YouTube intégrée reste autorisée (la CSP ne restreint pas les cadres que le site affiche, seulement l'inverse) ;
+aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
+
+## 8. Revérification sur le site en ligne (29/11/2026)
+
+| # | Test | Résultat | Statut |
+|---|---|---|---|
+| 1 | `/admin`, `/admin/messages`, `/admin/securite` sans session | 307 → connexion | ✅ |
+| 2 | Lire les messages avec la clé publique | 401 | ✅ |
+| 3 | Lire les projets masqués avec la clé publique | Liste vide | ✅ |
+| 4 | Projet inconnu (`/projets/…` et `/en/projets/…`) | 404 | ✅ |
+| 5 | En-têtes de sécurité | Présents (section 7) | ✅ |
+
+## 9. Audit Supabase (Security Advisor)
+
+| # | Test | Résultat | Statut |
+|---|---|---|---|
+| 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | À compléter | ⏳ |
+
+## 10. Corrections apportées pendant le projet (test → résultat → correction)
+
+| Constat | Correction |
+|---|---|
+| Variables d'environnement Vercel non enregistrées : type « Secret » incompatible avec le préfixe `NEXT_PUBLIC_` | Type « Config » : la valeur est publique par nature (clé publique) |
+| Adresse Supabase collée avec `/rest/v1/` | Adresse corrigée dans `.env.local` (sans jamais afficher la valeur) |
+| Limite d'envoi de Vercel (4,5 Mo par requête) | CV limité à 4 Mo, vérifié dans le navigateur, sur le serveur et par le bucket |
+| Première visite d'un projet inconnu en code 200 | Résolu : 404 dès la première visite depuis la structure bilingue |
+| En-têtes de sécurité absents | Ajoutés (section 7) |
+| Méthode de test : un test d'attaque visait **tous** les messages (`id > 0`), bloqué par le garde-fou de l'assistant | Tests d'attaque limités à **une donnée de test** identifiée ; aucune vraie donnée touchée |
+| Méthode de test : un script a cliqué sur le premier bouton d'envoi de la page, qui était « Se déconnecter » | Les scripts visent désormais le formulaire précis (`form.requestSubmit()`) |
+
+## 11. Limites connues et améliorations possibles
+
+| Point | Situation | Amélioration possible |
+|---|---|---|
+| Double authentification (2FA) sur l'Admin | Non activée. Compensé par : mot de passe de 12 caractères minimum, ancien mot de passe revérifié, « déconnecter tous les appareils », limitation des essais par Supabase | Activer la 2FA de Supabase Auth (code sur téléphone) |
+| Limite d'envois du formulaire de contact | Seulement le champ piège (choix validé : option A, suffisant pour un portfolio) | Limite par adresse e-mail (ex. : 3 messages / 10 min) si du spam apparaît |
+| CSP partielle | Pas de restriction des scripts (voir section 7) | CSP stricte avec nonces, au prix de pages générées à chaque visite |
+| Page 404 globale | Utilise l'option `globalNotFound`, encore marquée « expérimentale » par Next.js (documentée pour les sites à plusieurs mises en page racines) | Revoir à chaque mise à jour de Next.js |
+| Compte sans rôle admin | Protection codée, test réel à compléter (section 4, test 5) | — |

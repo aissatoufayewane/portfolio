@@ -82,7 +82,7 @@ portfolio/
 ## 4. Règles de sécurité
 
 - **Aucun secret dans le code ni dans un prompt** : les clés Supabase sont dans `.env.local` (en local) et dans les réglages de Vercel (en ligne). `.env.local` est listé dans `.gitignore`.
-- **Clé publique vs clé secrète** : seule la clé publique (`NEXT_PUBLIC_SUPABASE_ANON_KEY`) peut être utilisée côté navigateur. La clé `service_role` ne doit jamais apparaître dans le code du navigateur ni sur GitHub.
+- **Clé publique vs clé secrète** : seule la clé publique (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, nouveau nom de l'ancienne « anon key ») est utilisée. La clé `service_role` ne doit jamais apparaître dans le code du navigateur ni sur GitHub.
 - **Accès Admin protégé** :
   - toutes les routes `/admin` (sauf `/admin/login`) redirigent vers la page de connexion si l'utilisatrice n'est pas connectée ;
   - chaque action serveur de l'Admin vérifie à nouveau que l'utilisatrice est connectée avant d'agir ;
@@ -94,9 +94,10 @@ portfolio/
 - **Validation des saisies** : chaque formulaire est validé avec le même schéma Zod côté formulaire **et** côté serveur ; les textes sont nettoyés pour empêcher l'injection de code.
 - **Envoi de fichiers** :
   - images : JPG, PNG ou WebP uniquement, 2 Mo maximum avant optimisation ;
-  - CV : PDF uniquement, 5 Mo maximum ;
+  - CV : PDF uniquement, 4 Mo maximum (limite d'envoi de Vercel : 4,5 Mo par requête) ;
   - le type est vérifié côté serveur, pas seulement d'après l'extension.
-- **Formulaire de contact protégé contre le spam** : champ piège invisible (« honeypot ») et limite d'envois par adresse sur une période donnée.
+- **Formulaire de contact protégé contre le spam** : champ piège invisible (« honeypot »). Une limite d'envois par adresse pourra être ajoutée si du spam apparaît (option écartée au module Messages, voir rapport de sécurité).
+- **En-têtes de sécurité HTTP** sur toutes les pages (`next.config.ts`) : CSP légère (`frame-ancestors`, `object-src`, `base-uri`, `form-action`), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Messages d'erreur** : simples et compréhensibles pour l'utilisatrice, sans aucune information technique (pas de message brut de la base, pas de nom de table).
 
 ## 5. Règles de gestion du contenu
