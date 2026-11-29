@@ -14,8 +14,8 @@
 | 4. Accessibilité et interactions | 4 | 4 | 0 |
 | 5. Admin en ligne | 5 | 5 | 0 |
 | 6. CV en ligne | 3 | 3 | 0 |
-| 7. Vrai téléphone | 1 | — | 1 |
-| **Total** | **25** | **24** | **1** |
+| 7. Vrai téléphone | 1 | 1 | 0 |
+| **Total** | **25** | **25** | **0** |
 
 ## 1. Déploiement sur Vercel (étape 15)
 
@@ -88,7 +88,7 @@ L'administratrice s'est connectée elle-même ; les tests ont ensuite été fait
 
 | # | Test | Résultat | Statut |
 |---|---|---|---|
-| 1 | Lecture, menu, bouton FR / EN et défilement sur le téléphone de l'administratrice | À compléter | ⏳ |
+| 1 | Lecture, menu, bouton FR / EN et défilement sur le téléphone de l'administratrice | Tout fonctionne, aucune gêne signalée (test fait par Aissatou) | ✅ |
 
 ## 8. Recommandations hors du code
 
