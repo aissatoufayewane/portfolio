@@ -68,17 +68,20 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
 
         {/* Zone photo (REGLES_DESIGN.md, section 6) : fondu sur mobile, arche sur ordinateur */}
         <div className="relative order-1 h-[min(100vw,30rem)] animate-in fade-in duration-300 lg:order-2 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[400px]">
-          {/* Filigrane décoratif, ignoré par les lecteurs d'écran */}
+          {/* Filigrane décoratif à hauteur de la tête, ignoré par les lecteurs d'écran.
+              Mode clair : posé sur la photo en « produit » (mix-blend-multiply) : visible sur le fond clair
+              de la photo, presque invisible sur le visage, ce qui donne l'impression qu'il passe derrière la tête.
+              Mode sombre : glissé sous la photo (le mélange ne fonctionne pas sur fond foncé). */}
           <p
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 text-center font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-[10%] z-20 text-center mix-blend-multiply dark:z-0 dark:mix-blend-normal font-heading text-[clamp(2.5rem,14.5vw,6rem)] leading-none tracking-[0.04em] text-primary/10 uppercase select-none lg:hidden"
           >
             Portfolio
           </p>
 
           {/* Photo : à droite et jusqu'au bord de l'écran sur mobile ; arche sur ordinateur */}
           {/* hero-photo-fade (globals.css) : la photo s'efface elle-même vers la gauche et vers le bas (mobile) */}
-          <div className="hero-photo-fade absolute top-[9%] right-[-1rem] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
+          <div className="hero-photo-fade absolute top-[9%] right-[-1rem] z-[1] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
             {photoUrl ? (
               <Image
                 src={photoUrl}
