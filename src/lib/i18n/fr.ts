@@ -24,7 +24,7 @@ export const fr = {
   menu: { open: "Ouvrir le menu", close: "Fermer le menu", label: "Menu principal" },
   theme: { toLight: "Activer le mode clair", toDark: "Activer le mode sombre" },
   language: { group: "Langue du site", fr: "Français", en: "English" },
-  hero: { seeProjects: "Voir mes projets", contactMe: "Me contacter" },
+  hero: { seeProjects: "Voir mes projets", contactMe: "Me contacter", greeting: "Bonjour, je suis" },
   about: { whoIAm: "Qui je suis", drives: "Ce qui m'anime", languages: "Langues" },
   skills: { levels: { avance: "Avancé", intermediaire: "Intermédiaire", notions: "Notions" } },
   projects: {

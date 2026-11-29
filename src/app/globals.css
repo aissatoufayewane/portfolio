@@ -258,6 +258,28 @@ html[data-police-texte="inter"] {
   }
 }
 
+/*
+ * Hero mobile (REGLES_DESIGN.md, section 6) : la photo s'efface doucement vers la gauche (sous le texte),
+ * vers le bas (vers l'accroche) et légèrement en haut. C'est la photo elle-même qui devient transparente
+ * (masque) : le fond du site apparaît derrière, en clair comme en sombre, sans bord visible.
+ * Sur ordinateur (1024 px et plus), aucun masque : la photo garde sa forme en arche.
+ */
+@media (max-width: 1023.98px) {
+  .hero-photo-fade {
+    background: transparent;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 55%),
+      linear-gradient(to bottom, #000 50%, transparent 96%),
+      linear-gradient(to top, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in, source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 55%),
+      linear-gradient(to bottom, #000 50%, transparent 96%),
+      linear-gradient(to top, #000 82%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
 /* Respect de la préférence « réduire les animations » (section 7) */
 @media (prefers-reduced-motion: reduce) {
   *,

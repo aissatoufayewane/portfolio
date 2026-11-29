@@ -87,7 +87,10 @@ Toutes les couleurs sont définies comme variables (tokens) dans Tailwind. **Auc
 ## 6. Images et icônes
 
 - **Style des images** : photos réelles et visuels de projets (mockups) ; pas d'illustrations décoratives ajoutées.
-- **Photo de profil** : forme en arche (haut arrondi), comme dans la maquette validée.
+- **Photo de profil** :
+  - *ordinateur (1024 px et plus)* : forme en arche (haut arrondi), comme dans la maquette validée ;
+  - *téléphone et tablette* : photo à droite, qui s'efface doucement vers la gauche et vers le bas dans la couleur de fond du site (fondu progressif, en clair comme en sombre), avec le mot « Portfolio » en filigrane très pâle au-dessus et la présentation (« Bonjour, je suis », nom, titre) posée à gauche. Validé par Aissatou le 29/11/2026.
+  - Une photo détourée (sans arrière-plan, format PNG) donne le meilleur rendu au fondu.
 - **Rapport largeur/hauteur des images de projet** : 4:3 pour les cartes ; 16:9 pour l'image principale d'une étude de cas.
 - **Bibliothèque d'icônes unique** : Lucide (`lucide-react`), en style contour, 20–24 px.
 - **Textes alternatifs obligatoires** pour toutes les images, saisis en français et en anglais dans l'Admin.

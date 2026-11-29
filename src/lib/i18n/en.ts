@@ -24,7 +24,7 @@ export const en: Dictionary = {
   menu: { open: "Open menu", close: "Close menu", label: "Main menu" },
   theme: { toLight: "Switch to light mode", toDark: "Switch to dark mode" },
   language: { group: "Site language", fr: "Français", en: "English" },
-  hero: { seeProjects: "See my projects", contactMe: "Contact me" },
+  hero: { seeProjects: "See my projects", contactMe: "Contact me", greeting: "Hi, I'm" },
   about: { whoIAm: "Who I am", drives: "What drives me", languages: "Languages" },
   skills: { levels: { avance: "Advanced", intermediaire: "Intermediate", notions: "Basics" } },
   projects: {
