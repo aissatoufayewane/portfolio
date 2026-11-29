@@ -14,8 +14,11 @@ export function localePath(locale: Locale, path: string = "/"): string {
   return clean === "/" ? "/en" : `/en${clean}`;
 }
 
-// Retire le préfixe de langue d'une adresse : "/en/projets/x" → "/projets/x"
+// Retire le préfixe de langue d'une adresse : "/en/projets/x" → "/projets/x".
+// « /index » : nom interne donné par Next.js à la page d'accueil préparée à l'avance
+// (constaté avec Lighthouse : le bouton EN de l'accueil menait à /en/index, une page 404).
 export function stripLocale(pathname: string): string {
-  if (pathname === "/en") return "/";
-  return pathname.startsWith("/en/") ? pathname.slice(3) : pathname;
+  const path = pathname.replace(/\/index$/, "") || "/";
+  if (path === "/en") return "/";
+  return path.startsWith("/en/") ? path.slice(3) : path;
 }

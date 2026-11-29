@@ -30,13 +30,15 @@ export function LanguageSwitcher({
             hrefLang={lang}
             lang={lang}
             aria-current={active ? "true" : undefined}
-            aria-label={labels[lang]}
             className={cn(
               "flex h-9 min-w-11 items-center justify-center rounded-full px-3 font-medium uppercase no-underline transition-colors duration-200",
               active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
+            {/* Nom lu par les lecteurs d'écran : « fr (Français) ». Il contient le texte visible « FR »,
+                pour que la commande vocale « clique sur FR » fonctionne (WCAG 2.5.3) */}
             {lang}
+            <span className="sr-only"> ({labels[lang]})</span>
           </Link>
         );
       })}
