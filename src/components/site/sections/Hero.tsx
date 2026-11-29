@@ -44,10 +44,10 @@ function getInitials(name: string) {
 export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAlt, locale }: HeroProps & { locale: Locale }) {
   const dict = getDictionary(locale);
   return (
-    <section id="accueil" className="scroll-mt-20 overflow-hidden pt-2 pb-8 lg:scroll-mt-24 lg:py-24">
+    <section id="accueil" className="scroll-mt-20 overflow-hidden pt-0 pb-8 lg:scroll-mt-24 lg:py-24">
       <Container className="grid items-center gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
-        {/* Texte : sous la zone photo sur mobile, à gauche sur ordinateur */}
-        <div className="order-2 animate-in fade-in slide-in-from-bottom-2 duration-300 lg:order-1">
+        {/* Texte : remonté sur le bas (fondu) de la zone photo sur mobile, à gauche sur ordinateur */}
+        <div className="relative z-10 order-2 -mt-[29vw] animate-in fade-in slide-in-from-bottom-2 duration-300 sm:-mt-28 lg:order-1 lg:mt-0">
           {/* Sur mobile, le titre professionnel est déjà affiché sur la photo */}
           <p className="mb-4 hidden text-[0.8125rem] font-medium tracking-[0.12em] text-highlight uppercase lg:block">
             {title}
@@ -67,7 +67,7 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
         </div>
 
         {/* Zone photo (REGLES_DESIGN.md, section 6) : fondu sur mobile, arche sur ordinateur */}
-        <div className="relative order-1 h-[min(118vw,36rem)] animate-in fade-in duration-300 lg:order-2 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[400px]">
+        <div className="relative order-1 h-[min(100vw,30rem)] animate-in fade-in duration-300 lg:order-2 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[400px]">
           {/* Filigrane décoratif, ignoré par les lecteurs d'écran */}
           <p
             aria-hidden="true"
@@ -78,7 +78,7 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
 
           {/* Photo : à droite et jusqu'au bord de l'écran sur mobile ; arche sur ordinateur */}
           {/* hero-photo-fade (globals.css) : la photo s'efface elle-même vers la gauche et vers le bas (mobile) */}
-          <div className="hero-photo-fade absolute top-[12%] right-[-1rem] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
+          <div className="hero-photo-fade absolute top-[9%] right-[-1rem] bottom-0 w-[68%] overflow-hidden bg-secondary sm:right-[-2rem] sm:w-[58%] lg:relative lg:inset-auto lg:aspect-[4/5] lg:w-full lg:rounded-t-full lg:rounded-b-2xl">
             {photoUrl ? (
               <Image
                 src={photoUrl}
@@ -99,8 +99,8 @@ export function Hero({ name, title, tagline, highlight, intro, photoUrl, photoAl
             )}
           </div>
 
-          {/* Présentation posée sur le fondu (mobile uniquement) */}
-          <div className="absolute bottom-[14%] left-0 z-10 w-[58%] sm:w-[50%] lg:hidden">
+          {/* Présentation posée sur le fondu, à hauteur du visage (mobile uniquement) */}
+          <div className="absolute top-[22%] left-0 z-10 w-[58%] sm:w-[50%] lg:hidden">
             <p className="text-sm text-muted-foreground">{dict.hero.greeting}</p>
             <p className="my-1 font-heading text-[2rem] leading-[1.1] font-medium text-foreground sm:text-[2.5rem]">{name}</p>
             <p className="text-[0.75rem] font-medium tracking-[0.12em] text-highlight uppercase">{title}</p>

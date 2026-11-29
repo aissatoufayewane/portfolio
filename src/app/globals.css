@@ -269,12 +269,12 @@ html[data-police-texte="inter"] {
     background: transparent;
     -webkit-mask-image:
       linear-gradient(to right, transparent 0%, #000 55%),
-      linear-gradient(to bottom, #000 50%, transparent 96%),
+      linear-gradient(to bottom, #000 35%, transparent 80%),
       linear-gradient(to top, #000 82%, transparent 100%);
     -webkit-mask-composite: source-in, source-in;
     mask-image:
       linear-gradient(to right, transparent 0%, #000 55%),
-      linear-gradient(to bottom, #000 50%, transparent 96%),
+      linear-gradient(to bottom, #000 35%, transparent 80%),
       linear-gradient(to top, #000 82%, transparent 100%);
     mask-composite: intersect;
   }
