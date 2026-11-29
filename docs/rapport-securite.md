@@ -174,7 +174,7 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 
 | # | Test | Résultat | Statut |
 |---|---|---|---|
-| 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | **0 erreur**, **1 avertissement** : « Leaked Password Protection Disabled » (vérification des mots de passe déjà volés, via HaveIBeenPwned). L'activation a été tentée : refusée, l'option est réservée aux offres payantes de Supabase (« available on Pro Plans and up »). Risque faible ici : un seul compte, inscriptions fermées, mot de passe de 12 caractères minimum imposé par l'Admin | ✅ (limite de l'offre gratuite) |
+| 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | **0 erreur**, **1 avertissement** : « Leaked Password Protection Disabled » (vérification des mots de passe déjà volés, via HaveIBeenPwned). L'activation a été tentée : refusée, l'option est réservée aux offres payantes de Supabase (« available on Pro Plans and up »). Risque faible ici : un seul compte, inscriptions fermées, mot de passe de 12 caractères minimum imposé par l'Admin **et** par Supabase Auth | ✅ (limite de l'offre gratuite) |
 
 ## 10. Corrections apportées pendant le projet (test → résultat → correction)
 
@@ -185,6 +185,7 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 | Limite d'envoi de Vercel (4,5 Mo par requête) | CV limité à 4 Mo, vérifié dans le navigateur, sur le serveur et par le bucket |
 | Première visite d'un projet inconnu en code 200 | Résolu : 404 dès la première visite depuis la structure bilingue |
 | En-têtes de sécurité absents | Ajoutés (section 7) |
+| Longueur minimale des mots de passe dans Supabase Auth : 6 caractères (réglage par défaut) | Passée à 12 par l'administratrice : la règle du module Sécurité est maintenant aussi imposée par Supabase lui-même |
 | Méthode de test : un test d'attaque visait **tous** les messages (`id > 0`), bloqué par le garde-fou de l'assistant | Tests d'attaque limités à **une donnée de test** identifiée ; aucune vraie donnée touchée |
 | Méthode de test : un script a cliqué sur le premier bouton d'envoi de la page, qui était « Se déconnecter » | Les scripts visent désormais le formulaire précis (`form.requestSubmit()`) |
 
