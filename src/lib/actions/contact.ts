@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
+import { notifyNewContactMessage } from "@/lib/email/notify-contact";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createContactSchema } from "@/lib/validations/contact";
@@ -43,6 +45,10 @@ export async function sendContactMessage(input: unknown, locale?: unknown): Prom
     console.error("[Contact] Enregistrement du message impossible", error);
     return { ok: false, message: texts.failed };
   }
+
+  // Notification sur Gmail, envoyée APRÈS la réponse au visiteur (after) : il n'attend pas,
+  // et si l'envoi échoue, le message reste enregistré dans l'Admin.
+  after(() => notifyNewContactMessage(parsed.data));
 
   return { ok: true, message: texts.success };
 }

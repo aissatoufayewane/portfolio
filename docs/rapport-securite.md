@@ -4,12 +4,12 @@
 > Tous les tests sont réalisés **uniquement sur ce projet** (site https://aissatoufaye.vercel.app et sa base Supabase).
 > Aucun test n'a supprimé ou modifié de vraies données : les tests d'attaque visent des données de test créées pour l'occasion.
 
-## Synthèse (29/11/2026)
+## Synthèse (29/11/2026, mise à jour le 30/11/2026 : notification Gmail)
 
 | Domaine | Tests | Réussis | À compléter |
 |---|---|---|---|
 | 1. Règles RLS de la base | 9 | 9 | 0 |
-| 2. Formulaire de contact | 7 | 7 | 0 |
+| 2. Formulaire de contact | 9 | 9 | 0 |
 | 3. Pages et projets masqués | 3 | 3 | 0 |
 | 4. Accès à l'espace Admin | 10 | 10 | 0 |
 | 5. Modules de l'Admin et envoi de fichiers | 30 | 30 | 0 |
@@ -17,7 +17,7 @@
 | 7. En-têtes de sécurité HTTP | 3 | 3 | 0 |
 | 8. Revérification sur le site en ligne | 5 | 5 | 0 |
 | 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
-| **Total** | **74** | **74** | **0** |
+| **Total** | **76** | **76** | **0** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -57,6 +57,8 @@ Correction nécessaire : aucune.
 | 5 | Champ piège (honeypot) rempli | Ignoré en silence | Ignoré | ✅ |
 | 6 | Version anglaise : données invalides envoyées directement au serveur | Refusées, messages en anglais | « Some fields are incorrect… », une erreur par champ | ✅ |
 | 7 | Langue invalide envoyée au serveur (`"<script>"` au lieu de `fr` / `en`) | Valeur ignorée | Le serveur utilise le français, sans erreur | ✅ |
+| 8 | Notification Gmail (Resend, 30/11/2026) : message de test avec `<b>` dans le nom et `<script>` dans le texte | E-mail reçu, code affiché comme du texte, « Répondre » vers le visiteur | Reçu dans Gmail ; balises visibles, jamais interprétées ; réponse adressée au visiteur | ✅ |
+| 9 | Clé `RESEND_API_KEY` | Côté serveur uniquement | Sans préfixe `NEXT_PUBLIC_`, absente du code et de GitHub ; en cas d'échec d'envoi, seul le code d'erreur est noté dans les journaux | ✅ |
 
 ## 3. Pages et projets masqués (étape 7)
 

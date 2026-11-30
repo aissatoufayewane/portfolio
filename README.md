@@ -124,6 +124,9 @@ Prérequis : Node.js, un compte Supabase.
 - Le dépôt GitHub est relié à **Vercel** : chaque envoi sur la branche `main` construit et met en ligne le site automatiquement.
 - Dans Vercel, deux variables (type « Configuration ») : `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
   L'adresse du site est détectée automatiquement (variable facultative `NEXT_PUBLIC_SITE_URL`).
+- Facultatif, notification sur Gmail à chaque message de contact (service [Resend](https://resend.com)) : `RESEND_API_KEY`
+  (type « Secret », sans préfixe `NEXT_PUBLIC_`) et `CONTACT_NOTIFY_EMAIL` (adresse du compte Resend). Sans elles, les messages
+  restent visibles dans l'Admin, rubrique Messages.
 - Dans Supabase → Authentication → URL Configuration : *Site URL* = adresse du site, *Redirect URLs* = adresse du site et `http://localhost:3000`.
 
 Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md).
@@ -134,7 +137,7 @@ Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-t
 
 | Domaine | Résultat | Rapport |
 |---|---|---|
-| Sécurité | **74 tests réussis sur 74** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
+| Sécurité | **76 tests réussis sur 76** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
 | Performance et qualité (Lighthouse) | Performance **94 à 100**, Accessibilité, Bonnes pratiques et SEO **100**, sur mobile et ordinateur | [`docs/rapport-lighthouse.md`](docs/rapport-lighthouse.md) |
 | Tests en production | **25 tests réussis sur 25** : 196 liens, 4 tailles d'écran, clavier, Admin en ligne, CV, vrai téléphone | [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md) |
 

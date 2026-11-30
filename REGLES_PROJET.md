@@ -97,6 +97,11 @@ portfolio/
   - CV : PDF uniquement, 4 Mo maximum (limite d'envoi de Vercel : 4,5 Mo par requête) ;
   - le type est vérifié côté serveur, pas seulement d'après l'extension.
 - **Formulaire de contact protégé contre le spam** : champ piège invisible (« honeypot »). Une limite d'envois par adresse pourra être ajoutée si du spam apparaît (option écartée au module Messages, voir rapport de sécurité).
+- **Notification des messages sur Gmail** (service Resend, validé par Aissatou le 30/11/2026) :
+  - la clé `RESEND_API_KEY` est secrète : `.env.local` et Vercel (type « Secret ») uniquement, jamais de préfixe `NEXT_PUBLIC_` ;
+  - l'e-mail part seulement après l'enregistrement du message, et jamais pour un robot (champ piège rempli) ;
+  - le texte du visiteur est échappé avant d'être mis dans l'e-mail ; « Répondre » écrit directement au visiteur ;
+  - si l'envoi échoue, le message reste enregistré dans l'Admin et le visiteur voit le message de réussite.
 - **En-têtes de sécurité HTTP** sur toutes les pages (`next.config.ts`) : CSP légère (`frame-ancestors`, `object-src`, `base-uri`, `form-action`), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Messages d'erreur** : simples et compréhensibles pour l'utilisatrice, sans aucune information technique (pas de message brut de la base, pas de nom de table).
 
