@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink } from "lucide-react";
+import { GallerySlider } from "@/components/site/GallerySlider";
 import { Reveal } from "@/components/site/Reveal";
 import { Container } from "@/components/site/Section";
 import { buttonVariants } from "@/components/ui/button";
@@ -234,20 +235,10 @@ export async function ProjectView({ slug, locale }: { slug: string; locale: Loca
             <Reveal>
               <h2 className="mb-6 text-[1.5rem] lg:text-[2rem]">{t.gallery}</h2>
             </Reveal>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {caseStudy.gallery.map((image, index) => (
-                <li key={image.alt}>
-                  <Reveal delay={(index % 3) * 80}>
-                    <ImageSlot
-                      url={image.url}
-                      alt={image.alt}
-                      sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                      className="aspect-[4/3]"
-                    />
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
+            {/* Diaporama : une image à la fois (glisser du doigt, flèches, points ou clavier) */}
+            <Reveal>
+              <GallerySlider images={caseStudy.gallery} labels={t} />
+            </Reveal>
           </section>
         )}
 

@@ -75,6 +75,13 @@ export const fr = {
     video: "Vidéo",
     videoTitle: "Vidéo du projet",
     gallery: "Galerie",
+    galleryPrevious: "Image précédente",
+    galleryNext: "Image suivante",
+    // {n} et {total} sont remplacés par les numéros
+    gallerySlide: "Image {n} sur {total}",
+    galleryGoTo: "Afficher l'image {n}",
+    galleryRole: "diaporama",
+    gallerySlideRole: "image",
     navigation: "Navigation entre les projets",
     previous: "Projet précédent",
     next: "Projet suivant",
