@@ -3,6 +3,12 @@
 // Le dictionnaire anglais (en.ts) doit avoir exactement les mêmes clés : TypeScript le vérifie.
 export const fr = {
   meta: { htmlLang: "fr", ogLocale: "fr_FR", dateLocale: "fr-FR" },
+  maintenance: {
+    label: "Maintenance",
+    // {date} est remplacé par la date (ex. « lundi 15 décembre 2026 »)
+    expectedReturn: "Retour prévu le {date}",
+    contact: "Une question en attendant ? Écrivez-moi :",
+  },
   common: {
     newTab: "(s'ouvre dans un nouvel onglet)",
     skipToContent: "Aller au contenu",
@@ -39,7 +45,7 @@ export const fr = {
   contact: {
     email: "E-mail",
     whatsapp: "WhatsApp",
-    downloadCv: "Télécharger mon CV",
+    downloadCv: "Voir mon CV",
     sendMessage: "Envoyer un message",
   },
   contactForm: {

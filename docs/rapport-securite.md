@@ -4,7 +4,7 @@
 > Tous les tests sont réalisés **uniquement sur ce projet** (site https://aissatoufaye.vercel.app et sa base Supabase).
 > Aucun test n'a supprimé ou modifié de vraies données : les tests d'attaque visent des données de test créées pour l'occasion.
 
-## Synthèse (29/11/2026, mise à jour le 30/11/2026 : notification Gmail)
+## Synthèse (29/11/2026, mises à jour le 30/11/2026 : notification Gmail ; le 01/12/2026 : maintenance, CV, visiteurs)
 
 | Domaine | Tests | Réussis | À compléter |
 |---|---|---|---|
@@ -17,7 +17,8 @@
 | 7. En-têtes de sécurité HTTP | 3 | 3 | 0 |
 | 8. Revérification sur le site en ligne | 5 | 5 | 0 |
 | 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
-| **Total** | **76** | **76** | **0** |
+| 9 bis. Maintenance, CV, visiteurs | 15 | 15 | 0 |
+| **Total** | **91** | **91** | **0** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -178,6 +179,30 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 |---|---|---|---|
 | 1 | Outil d'audit intégré à Supabase (Advisors → Security Advisor), lancé par l'administratrice | **0 erreur**, **1 avertissement** : « Leaked Password Protection Disabled » (vérification des mots de passe déjà volés, via HaveIBeenPwned). L'activation a été tentée : refusée, l'option est réservée aux offres payantes de Supabase (« available on Pro Plans and up »). Risque faible ici : un seul compte, inscriptions fermées, mot de passe de 12 caractères minimum imposé par l'Admin **et** par Supabase Auth | ✅ (limite de l'offre gratuite) |
 
+## 9 bis. Maintenance, CV désactivable et compteur de visites (01/12/2026)
+
+Tests 1 à 10 : appels directs à la base avec la clé **publique** (comme un visiteur ou un attaquant, sans passer par le site).
+
+| # | Test | Attendu | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | Lire l'état de la maintenance | Autorisé (le site en a besoin) | Autorisé | ✅ |
+| 2 | Activer la maintenance | Refusé | Refusé (42501) | ✅ |
+| 3 | Lire les visites | Refusé | Refusé (42501) | ✅ |
+| 4 | Ajouter une visite valide | Accepté | Accepté (201) | ✅ |
+| 5 | Ajouter deux fois la même visite (même jour, visiteur, page) | Doublon refusé | Refusé (23505), comptée une seule fois | ✅ |
+| 6 | Ajouter une visite avec une fausse date | Refusé | Refusé (42501 : la date n'est pas modifiable par le public) | ✅ |
+| 7 | Ajouter une visite avec du code (`<script>`) à la place de la page | Refusé | Refusé (23514, contrainte CHECK) | ✅ |
+| 8 | Lire les statistiques de visites | Refusé | Refusé (42501) | ✅ |
+| 9 | Supprimer les visites | Refusé | Refusé (42501) | ✅ |
+| 10 | Masquer le CV (`cv_actif`) | Refusé | 0 ligne modifiée (filtré par la RLS) | ✅ |
+| 11 | Admin, module Maintenance : titre français vidé | Refusé | « Le titre en français est obligatoire » (même schéma Zod côté formulaire et serveur) | ✅ |
+| 12 | Admin, module CV : désactiver puis réactiver | Bouton masqué puis réaffiché, fichier conservé | Conforme | ✅ |
+| 13 | Maintenance activée : `/`, `/en`, page projet, `/admin` | Page de maintenance FR / EN + `noindex` ; Admin accessible | Conforme (Admin : 200) | ✅ |
+| 14 | Construction du site pendant la maintenance | Réussie | Échec au premier essai → corrigé (section 10) → réussie | ✅ |
+| 15 | Bouton « Voir mon CV » | Nouvel onglet, PDF servi en lecture | `target="_blank"`, `rel="noopener noreferrer"`, aucun téléchargement forcé | ✅ |
+
+Vie privée du compteur : aucune adresse IP, aucun cookie, aucun navigateur enregistré. Seuls le jour, la page et un identifiant tiré au hasard (recréé chaque jour) sont gardés. L'administratrice connectée, les robots et le site en local ne sont pas comptés.
+
 ## 10. Corrections apportées pendant le projet (test → résultat → correction)
 
 | Constat | Correction |
@@ -190,6 +215,8 @@ aucun projet n'a encore de vidéo, ce point sera revérifié aux étapes 15-16.
 | Longueur minimale des mots de passe dans Supabase Auth : 6 caractères (réglage par défaut) | Passée à 12 par l'administratrice : la règle du module Sécurité est maintenant aussi imposée par Supabase lui-même |
 | Méthode de test : un test d'attaque visait **tous** les messages (`id > 0`), bloqué par le garde-fou de l'assistant | Tests d'attaque limités à **une donnée de test** identifiée ; aucune vraie donnée touchée |
 | Méthode de test : un script a cliqué sur le premier bouton d'envoi de la page, qui était « Se déconnecter » | Les scripts visent désormais le formulaire précis (`form.requestSubmit()`) |
+| Compteur de visites : « ignorer les doublons » demandait un droit de **lecture** des visites pour le public | Droit non accordé ; ajout simple, le doublon refusé par la base (23505) est ignoré par le serveur |
+| Construction du site impossible si la maintenance est active au moment d'une mise en ligne | Repère « à la demande » invisible (`connection()` dans `<Suspense>`) sur la page de maintenance, méthode indiquée par Next.js |
 
 ## 11. Limites connues et améliorations possibles
 

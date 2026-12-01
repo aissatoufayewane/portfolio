@@ -9,14 +9,17 @@ export const metadata: Metadata = { title: "CV" };
 // Page de l'Admin : données lues en direct (session + base), la navigation peut attendre un instant (voulu).
 export const instant = false;
 
-// Module CV : le fichier PDF proposé par le bouton « Télécharger mon CV »
+// Module CV : le fichier PDF ouvert par le bouton « Voir mon CV »
 export default async function CvAdminPage() {
-  const { cvUrl, uploadedAt, size, nom } = await getCvForAdmin();
+  const { cvUrl, uploadedAt, size, nom, cvActif } = await getCvForAdmin();
 
   return (
     <>
-      <AdminPageHeader title="CV" description="Le fichier PDF proposé par le bouton « Télécharger mon CV » de la section Contact." />
-      <CvManager cvUrl={cvUrl} uploadedAt={uploadedAt} size={size} downloadName={cvFileName(nom)} />
+      <AdminPageHeader
+        title="CV"
+        description="Le fichier PDF ouvert dans un nouvel onglet par le bouton « Voir mon CV » de la section Contact."
+      />
+      <CvManager cvUrl={cvUrl} cvActif={cvActif} uploadedAt={uploadedAt} size={size} downloadName={cvFileName(nom)} />
     </>
   );
 }

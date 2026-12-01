@@ -10,6 +10,7 @@ import {
   fetchExperiences,
   fetchLangues,
   fetchLiensSociaux,
+  fetchMaintenance,
   fetchProfil,
   fetchProjetsPublies,
   fetchSections,
@@ -195,8 +196,9 @@ export async function getContactContent(locale: Locale = "fr"): Promise<ContactP
     intro: section.intro,
     email: profil.email,
     whatsapp: profil.whatsapp,
-    // ?download=… : Supabase envoie le fichier sous ce nom lisible (« CV-Aissatou-FAYE.pdf »)
-    cvUrl: profil.cv_url ? `${profil.cv_url}?download=${encodeURIComponent(cvFileName(profil.nom))}` : undefined,
+    // Le CV s'ouvre dans un nouvel onglet (lecture), le visiteur le télécharge depuis le lecteur PDF.
+    // Masqué si l'administratrice l'a désactivé (cv_actif = false) ; le fichier, lui, est conservé.
+    cvUrl: profil.cv_url && profil.cv_actif !== false ? profil.cv_url : undefined,
     socials: liens.map((lien) => ({ label: lien.reseau, url: lien.url, icon: lien.icone })),
   };
 }
@@ -204,6 +206,17 @@ export async function getContactContent(locale: Locale = "fr"): Promise<ContactP
 export async function getSocialLinks() {
   const liens = await fetchLiensSociaux();
   return liens.map((lien) => ({ label: lien.reseau, url: lien.url, icon: lien.icone }));
+}
+
+// Page de maintenance : null si le site est ouvert normalement
+export async function getMaintenanceContent(locale: Locale = "fr") {
+  const maintenance = await fetchMaintenance();
+  if (!maintenance?.active) return null;
+  return {
+    title: pick(maintenance, "titre", locale),
+    message: pick(maintenance, "message", locale),
+    returnDate: maintenance.retour_prevu ?? undefined,
+  };
 }
 
 export async function getSeoContent(locale: Locale = "fr") {

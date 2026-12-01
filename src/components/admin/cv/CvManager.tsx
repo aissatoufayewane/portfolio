@@ -5,22 +5,25 @@ import { useRouter } from "next/navigation";
 import { ExternalLink, FileText, FileUp, LoaderCircle, ShieldAlert, Upload, X } from "lucide-react";
 import { FieldError, FormStatus } from "@/components/admin/forms/fields";
 import { ConfirmDeleteButton } from "@/components/admin/forms/list-controls";
+import { Toggle } from "@/components/admin/forms/Toggle";
 import { Button } from "@/components/ui/button";
-import { removeCv, replaceCv } from "@/lib/actions/admin/cv";
+import { removeCv, replaceCv, setCvVisibility } from "@/lib/actions/admin/cv";
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4 Mo
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Dakar" }).format(new Date(value));
 
-// Module CV : CV actuel, remplacement (PDF vérifié par le serveur), retrait
+// Module CV : CV actuel, affichage sur le site (activer / désactiver), remplacement (PDF vérifié par le serveur), suppression
 export function CvManager({
   cvUrl,
+  cvActif,
   uploadedAt,
   size,
   downloadName,
 }: {
   cvUrl: string | null;
+  cvActif: boolean;
   uploadedAt: string | null;
   size: number | null;
   downloadName: string;
@@ -69,12 +72,24 @@ export function CvManager({
     }
   }
 
+  // Message affiché sous le CV actuel (activer / désactiver, supprimer)
+  const [currentStatus, setCurrentStatus] = useState<{ ok: boolean; message: string } | null>(null);
+
+  async function toggleVisibility(visible: boolean) {
+    setBusy(true);
+    setCurrentStatus(null);
+    const result = await setCvVisibility(visible);
+    setBusy(false);
+    setCurrentStatus({ ok: result.ok, message: result.message });
+    if (result.ok) router.refresh();
+  }
+
   async function remove() {
     setBusy(true);
-    setStatus(null);
+    setCurrentStatus(null);
     const result = await removeCv();
     setBusy(false);
-    setStatus({ ok: result.ok, message: result.message });
+    setCurrentStatus({ ok: result.ok, message: result.message });
     if (result.ok) router.refresh();
   }
 
@@ -119,8 +134,8 @@ export function CvManager({
               </a>
               <ConfirmDeleteButton
                 itemLabel="le CV"
-                title="Retirer le CV du site ?"
-                description="Le bouton « Télécharger mon CV » disparaîtra du site et le fichier sera supprimé définitivement."
+                title="Supprimer le CV ?"
+                description="Le bouton « Voir mon CV » disparaîtra du site et le fichier sera supprimé définitivement. Pour seulement le masquer, utilisez plutôt l'interrupteur « Afficher le CV sur le site »."
                 disabled={busy}
                 onConfirm={remove}
               />
@@ -128,9 +143,24 @@ export function CvManager({
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Aucun CV en ligne : le bouton « Télécharger mon CV » n&apos;apparaît pas sur le site.
+            Aucun CV en ligne : le bouton « Voir mon CV » n&apos;apparaît pas sur le site.
           </p>
         )}
+
+        {/* Activer / désactiver : masque le bouton du site sans supprimer le fichier */}
+        {cvUrl && (
+          <div className="mt-5 border-t pt-4">
+            <Toggle label="Afficher le CV sur le site" checked={cvActif} onChange={toggleVisibility} disabled={busy} />
+            <p className="text-sm text-muted-foreground">
+              {cvActif
+                ? "Le bouton « Voir mon CV » est visible dans la section Contact."
+                : "CV désactivé : le bouton est masqué sur le site, mais le fichier est conservé ici."}
+            </p>
+          </div>
+        )}
+        <div className="mt-4">
+          <FormStatus status={currentStatus} />
+        </div>
       </section>
 
       {/* Remplacement */}
@@ -156,7 +186,7 @@ export function CvManager({
             />
           </label>
           <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">
-            PDF uniquement · 4 Mo maximum · téléchargé sur le site sous le nom « {downloadName} »
+            PDF uniquement · 4 Mo maximum · enregistré sous le nom « {downloadName} »
           </p>
         </div>
 

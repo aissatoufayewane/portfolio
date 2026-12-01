@@ -97,6 +97,10 @@ portfolio/
   - CV : PDF uniquement, 4 Mo maximum (limite d'envoi de Vercel : 4,5 Mo par requête) ;
   - le type est vérifié côté serveur, pas seulement d'après l'extension.
 - **Formulaire de contact protégé contre le spam** : champ piège invisible (« honeypot »). Une limite d'envois par adresse pourra être ajoutée si du spam apparaît (option écartée au module Messages, voir rapport de sécurité).
+- **Maintenance, CV et visiteurs** (validés par Aissatou le 01/12/2026, migration `20261201120000_maintenance_cv_visites.sql`) :
+  - table `maintenance` (une ligne) : lecture publique, modification admin uniquement ; quand elle est active, les pages publiques FR / EN affichent la page de maintenance avec `noindex`, l'Admin reste accessible ; en cas d'erreur de lecture, le site s'affiche normalement ;
+  - colonne `profil.cv_actif` : masque le bouton du CV sans supprimer le fichier ; le CV s'ouvre dans un nouvel onglet et est enregistré sous le nom lisible `CV-Prenom-NOM.pdf` ;
+  - table `visites` : le public peut seulement **ajouter** une visite du jour (`visiteur`, `page`), jamais lire, modifier ni supprimer ; statistiques lues par la fonction `statistiques_visites()` (sécurité de l'appelant, réservée à l'admin) ; aucune IP, aucun cookie ; admin connectée, robots et développement local non comptés.
 - **Notification des messages sur Gmail** (service Resend, validé par Aissatou le 30/11/2026) :
   - la clé `RESEND_API_KEY` est secrète : `.env.local` et Vercel (type « Secret ») uniquement, jamais de préfixe `NEXT_PUBLIC_` ;
   - l'e-mail part seulement après l'enregistrement du message, et jamais pour un robot (champ piège rempli) ;

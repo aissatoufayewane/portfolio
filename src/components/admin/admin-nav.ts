@@ -1,6 +1,7 @@
 import {
   AtSign,
   BriefcaseBusiness,
+  Construction,
   FileText,
   FolderKanban,
   Inbox,
@@ -40,7 +41,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/projets", label: "Projets", icon: FolderKanban, description: "Projets, études de cas, images, publication." },
       { href: "/admin/experiences", label: "Expériences et formations", icon: BriefcaseBusiness, description: "Votre parcours professionnel et vos diplômes." },
       { href: "/admin/contact", label: "Contact et réseaux", icon: AtSign, description: "E-mail, WhatsApp et liens vers vos réseaux." },
-      { href: "/admin/cv", label: "CV", icon: FileText, description: "Le fichier PDF téléchargeable sur le site." },
+      { href: "/admin/cv", label: "CV", icon: FileText, description: "Le fichier PDF ouvert par le bouton « Voir mon CV »." },
     ],
   },
   {
@@ -48,6 +49,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: "/admin/apparence", label: "Apparence", icon: Palette, description: "Couleur principale, polices et thème par défaut." },
       { href: "/admin/seo", label: "SEO", icon: Search, description: "Titre, description et image de partage." },
+      { href: "/admin/maintenance", label: "Maintenance", icon: Construction, description: "Page affichée aux visiteurs pendant les travaux." },
     ],
   },
   {

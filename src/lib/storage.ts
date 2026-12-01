@@ -79,15 +79,17 @@ export function isPdf(bytes: Uint8Array): boolean {
   return [0x25, 0x50, 0x44, 0x46, 0x2d].every((byte, i) => bytes[i] === byte);
 }
 
-// Vérifie puis envoie un CV dans le bucket « documents », et renvoie son adresse publique
-export async function uploadPdf(supabase: SupabaseClient, file: File): Promise<UploadResult> {
+// Vérifie puis envoie un CV dans le bucket « documents », et renvoie son adresse publique.
+// Rangé dans un dossier au nom unique (cv/<identifiant>/CV-Prenom-NOM.pdf) : le fichier garde un nom lisible
+// quand le visiteur le télécharge depuis son lecteur PDF, et un nouvel envoi n'écrase jamais l'ancien.
+export async function uploadPdf(supabase: SupabaseClient, file: File, fileName: string): Promise<UploadResult> {
   if (file.size === 0) return { ok: false, message: "Le fichier est vide." };
   if (file.size > PDF_MAX_BYTES) return { ok: false, message: "Le fichier dépasse 4 Mo. Choisissez un PDF plus léger." };
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!isPdf(bytes)) return { ok: false, message: "Format refusé : le fichier n'est pas un vrai PDF." };
 
-  const path = `cv/${crypto.randomUUID()}.pdf`;
+  const path = `cv/${crypto.randomUUID()}/${fileName}`;
   const { error } = await supabase.storage.from("documents").upload(path, bytes, {
     contentType: "application/pdf",
     cacheControl: "3600",

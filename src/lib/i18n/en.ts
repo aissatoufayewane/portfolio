@@ -3,6 +3,11 @@ import type { Dictionary } from "@/lib/i18n/fr";
 // Dictionnaire ANGLAIS : mêmes clés que fr.ts (une clé oubliée = erreur TypeScript)
 export const en: Dictionary = {
   meta: { htmlLang: "en", ogLocale: "en_US", dateLocale: "en-GB" },
+  maintenance: {
+    label: "Maintenance",
+    expectedReturn: "Expected back on {date}",
+    contact: "A question in the meantime? Write to me:",
+  },
   common: {
     newTab: "(opens in a new tab)",
     skipToContent: "Skip to content",
@@ -39,7 +44,7 @@ export const en: Dictionary = {
   contact: {
     email: "Email",
     whatsapp: "WhatsApp",
-    downloadCv: "Download my CV",
+    downloadCv: "View my CV",
     sendMessage: "Send a message",
   },
   contactForm: {

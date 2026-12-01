@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSeoContent, getSiteIdentity } from "@/lib/data/site";
+import { getMaintenanceContent, getSeoContent, getSiteIdentity } from "@/lib/data/site";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -14,9 +14,15 @@ export function languageAlternates(path: string) {
 
 // Métadonnées du site (titre, description, partage), lues dans la table « seo » (module SEO de l'Admin)
 export async function buildSiteMetadata(locale: Locale): Promise<Metadata> {
-  const [seo, identity] = await Promise.all([getSeoContent(locale), getSiteIdentity(locale)]);
+  const [seo, identity, maintenance] = await Promise.all([
+    getSeoContent(locale),
+    getSiteIdentity(locale),
+    getMaintenanceContent(locale),
+  ]);
   const home = localePath(locale, "/");
   return {
+    // Pendant la maintenance : Google ne doit ni enregistrer ni suivre la page temporaire
+    ...(maintenance ? { robots: { index: false, follow: false } } : {}),
     // Adresse du site : transforme les chemins (/projets/…) en adresses complètes pour Google et les réseaux
     metadataBase: new URL(getSiteUrl()),
     // « template » : les autres pages affichent « Titre de la page · Nom »

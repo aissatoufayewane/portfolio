@@ -34,7 +34,7 @@ type BaseFieldProps = {
   placeholder?: string;
   lang?: string;
   /** Type du champ (adapte le clavier sur téléphone : e-mail, téléphone, adresse web) */
-  type?: "text" | "email" | "tel" | "url";
+  type?: "text" | "email" | "tel" | "url" | "date";
   autoComplete?: string;
 };
 

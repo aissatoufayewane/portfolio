@@ -1,4 +1,4 @@
-import { ChevronRight, Download, Mail, MessageCircle } from "lucide-react";
+import { ChevronRight, FileText, Mail, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
@@ -132,13 +132,16 @@ export function Contact({ title, highlight, intro, email, whatsapp, socials, cvU
 
           {cvUrl && (
             <Reveal delay={160}>
+              {/* Ouvre le PDF dans un nouvel onglet : le visiteur le lit, puis le télécharge depuis le lecteur */}
               <a
                 href={cvUrl}
-                download
+                target="_blank"
+                rel="noopener noreferrer"
                 className={cn(buttonVariants({ variant: "outline" }), "mt-6 no-underline")}
               >
-                <Download data-icon="inline-start" aria-hidden="true" />
+                <FileText data-icon="inline-start" aria-hidden="true" />
                 {dict.contact.downloadCv}
+                <span className="sr-only"> {newTab}</span>
               </a>
             </Reveal>
           )}

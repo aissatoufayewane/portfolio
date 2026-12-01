@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, FileUp, FolderKanban, Inbox, Plus, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  FileUp,
+  FolderKanban,
+  Inbox,
+  Plus,
+  Sparkles,
+  TriangleAlert,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
-import { getDashboardStats } from "@/lib/data/admin";
+import { VisitsChart } from "@/components/admin/dashboard/VisitsChart";
+import { getDashboardStats, getMaintenanceForAdmin, getVisitStats } from "@/lib/data/admin";
 import { getSiteIdentity } from "@/lib/data/site";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +71,12 @@ const formatDate = (value: string) =>
 // Accueil de l'Admin : chiffres clés, derniers messages et raccourcis.
 // Données lues avec la session admin, sans cache : toujours l'état exact de la base.
 export default async function AdminDashboardPage() {
-  const [stats, identity] = await Promise.all([getDashboardStats(), getSiteIdentity()]);
+  const [stats, identity, visits, maintenance] = await Promise.all([
+    getDashboardStats(),
+    getSiteIdentity(),
+    getVisitStats(),
+    getMaintenanceForAdmin(),
+  ]);
   const firstName = identity.name.split(" ")[0];
 
   return (
@@ -71,6 +89,55 @@ export default async function AdminDashboardPage() {
         }
         description="Voici l'état de votre portfolio. Tout ce qui est visible sur le site se modifie depuis ce menu."
       />
+
+      {/* Rappel bien visible quand le site est fermé aux visiteurs */}
+      {maintenance?.active && (
+        <Link
+          href="/admin/maintenance"
+          className="mb-6 flex items-center gap-3 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm font-medium text-foreground no-underline hover:border-warning"
+        >
+          <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden="true" />
+          Le site est en maintenance : les visiteurs voient la page de maintenance. Cliquez ici pour la désactiver.
+        </Link>
+      )}
+
+      {/* Visiteurs (compteur anonyme) */}
+      <section aria-labelledby="titre-visiteurs" className="mb-6 rounded-xl border bg-card p-6 text-card-foreground">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <h2 id="titre-visiteurs" className="text-[1.25rem] lg:text-[1.5rem]">
+            Visiteurs
+          </h2>
+          <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-highlight">
+            <Users className="size-4" aria-hidden="true" />
+          </span>
+        </div>
+        {visits ? (
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
+              {[
+                { label: "Aujourd'hui", value: visits.today },
+                { label: "7 derniers jours", value: visits.last7 },
+                { label: "30 derniers jours", value: visits.last30 },
+                { label: "Depuis le début", value: visits.total },
+              ].map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="font-heading text-3xl text-foreground tabular-nums">{value}</dd>
+                </div>
+              ))}
+              <p className="col-span-2 text-xs text-muted-foreground">
+                {visits.totalPageViews} pages vues au total. Un visiteur est compté une fois par jour ; vos propres visites
+                (connectée à l&apos;Admin) et les robots ne sont pas comptés.
+              </p>
+            </dl>
+            <VisitsChart series={visits.series} />
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Le compteur n&apos;est pas encore actif : le fichier SQL de mise à jour doit d&apos;abord être exécuté dans Supabase.
+          </p>
+        )}
+      </section>
 
       <section aria-labelledby="titre-chiffres" className="mb-10">
         <h2 id="titre-chiffres" className="sr-only">

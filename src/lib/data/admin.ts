@@ -1,4 +1,5 @@
 import type { Apparence } from "@/lib/appearance";
+import { storagePathFromUrl } from "@/lib/storage";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -279,19 +280,23 @@ export async function getContactForAdmin() {
 // CV actuel : adresse publique + date d'envoi du fichier (lue dans le stockage)
 export async function getCvForAdmin() {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("profil").select("cv_url, nom").eq("id", 1).single();
+  // « * » : fonctionne aussi avant l'ajout de la colonne cv_actif (vrai par défaut)
+  const { data, error } = await supabase.from("profil").select("*").eq("id", 1).single();
   if (error) failure("CV", error);
   const cvUrl = (data?.cv_url as string | null) ?? null;
   let uploadedAt: string | null = null;
   let size: number | null = null;
-  if (cvUrl) {
-    const fileName = cvUrl.split("/").pop()?.split("?")[0];
-    const { data: files } = await supabase.storage.from("documents").list("cv", { search: fileName });
+  const path = cvUrl ? storagePathFromUrl(cvUrl, "documents") : null;
+  if (path) {
+    // Dossier et nom du fichier (ex. « cv/<identifiant> » et « CV-Aissatou-FAYE.pdf »)
+    const folder = path.slice(0, path.lastIndexOf("/"));
+    const fileName = path.slice(path.lastIndexOf("/") + 1);
+    const { data: files } = await supabase.storage.from("documents").list(folder, { search: fileName });
     const file = files?.find((f) => f.name === fileName);
     uploadedAt = file?.created_at ?? null;
     size = (file?.metadata as { size?: number } | undefined)?.size ?? null;
   }
-  return { cvUrl, uploadedAt, size, nom: data?.nom as string };
+  return { cvUrl, uploadedAt, size, nom: data?.nom as string, cvActif: data?.cv_actif !== false };
 }
 
 // Réglages actuels du module SEO (lus en direct)
@@ -310,6 +315,30 @@ export async function getSeoForAdmin() {
     description_en: string | null;
     image_partage_url: string | null;
   };
+}
+
+export type AdminMaintenance = {
+  active: boolean;
+  titre_fr: string;
+  titre_en: string | null;
+  message_fr: string;
+  message_en: string | null;
+  retour_prevu: string | null;
+};
+
+// Réglages actuels du module Maintenance (lus en direct). null si la table n'existe pas encore.
+export async function getMaintenanceForAdmin(): Promise<AdminMaintenance | null> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("maintenance")
+    .select("active, titre_fr, titre_en, message_fr, message_en, retour_prevu")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) {
+    console.error("[Admin] Lecture impossible : maintenance", error);
+    return null;
+  }
+  return data as AdminMaintenance | null;
 }
 
 // Réglages actuels du module Apparence (lus en direct)
@@ -368,6 +397,48 @@ export async function getUnreadMessagesCount(): Promise<number> {
     .eq("lu", false);
   if (error) failure("messages non lus", error);
   return count ?? 0;
+}
+
+export type VisitStats = {
+  today: number;
+  last7: number;
+  last30: number;
+  total: number;
+  totalPageViews: number;
+  /** 30 derniers jours, du plus ancien au plus récent (jours sans visite = 0) */
+  series: { day: string; visitors: number; pageViews: number }[];
+};
+
+// Statistiques de visites du tableau de bord (fonction SQL « statistiques_visites », réservée à l'admin par la RLS).
+// « Visiteurs » d'une période = somme des visiteurs uniques de chaque jour.
+// null si la fonction n'existe pas encore (fichier SQL non exécuté).
+export async function getVisitStats(): Promise<VisitStats | null> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("statistiques_visites");
+  if (error) {
+    console.error("[Admin] Lecture impossible : statistiques de visites", error.code);
+    return null;
+  }
+  const rows = (data ?? []) as { jour: string; visiteurs: number; pages_vues: number }[];
+  const byDay = new Map(rows.map((row) => [row.jour, row]));
+
+  // Jours au format AAAA-MM-JJ (heure universelle, comme la base)
+  const dayString = (offset: number) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10);
+  const series = Array.from({ length: 30 }, (_, index) => {
+    const day = dayString(29 - index);
+    const row = byDay.get(day);
+    return { day, visitors: Number(row?.visiteurs ?? 0), pageViews: Number(row?.pages_vues ?? 0) };
+  });
+  const sum = (list: typeof series) => list.reduce((total, item) => total + item.visitors, 0);
+
+  return {
+    today: series[29].visitors,
+    last7: sum(series.slice(-7)),
+    last30: sum(series),
+    total: rows.reduce((total, row) => total + Number(row.visiteurs), 0),
+    totalPageViews: rows.reduce((total, row) => total + Number(row.pages_vues), 0),
+    series,
+  };
 }
 
 export type DashboardStats = {

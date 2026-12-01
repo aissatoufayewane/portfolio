@@ -21,6 +21,7 @@ export const TAGS = {
   liensSociaux: "liens_sociaux",
   seo: "seo",
   apparence: "apparence",
+  maintenance: "maintenance",
 } as const;
 
 // Erreur volontairement générique : aucun détail technique n'est montré au visiteur
@@ -34,7 +35,7 @@ function failure(table: string, error: unknown): never {
 type Bilingual<K extends string> = { [P in `${K}_fr`]: string } & { [P in `${K}_en`]: string | null };
 type OptionalBilingual<K extends string> = { [P in `${K}_fr` | `${K}_en`]: string | null };
 
-export type ProfilRow = { nom: string; photo_url: string | null; email: string; whatsapp: string; cv_url: string | null } & Bilingual<"titre" | "accroche" | "intro" | "presentation" | "photo_alt"> &
+export type ProfilRow = { nom: string; photo_url: string | null; email: string; whatsapp: string; cv_url: string | null; cv_actif?: boolean } & Bilingual<"titre" | "accroche" | "intro" | "presentation" | "photo_alt"> &
   OptionalBilingual<"mot_en_valeur">;
 
 export type SectionRow = { cle: string } & Bilingual<"titre"> & OptionalBilingual<"mot_en_valeur" | "intro">;
@@ -188,6 +189,26 @@ export async function fetchApparence(): Promise<Apparence> {
     return APPARENCE_PAR_DEFAUT;
   }
   return data as Apparence;
+}
+
+export type MaintenanceRow = { active: boolean; retour_prevu: string | null } & Bilingual<"titre" | "message">;
+
+// Mode maintenance. En cas d'erreur (table absente, base injoignable…) : site affiché normalement,
+// pour qu'un souci technique ne bloque jamais le portfolio derrière la page de maintenance.
+export async function fetchMaintenance(): Promise<MaintenanceRow | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.maintenance);
+  const { data, error } = await createPublicClient()
+    .from("maintenance")
+    .select("active, titre_fr, titre_en, message_fr, message_en, retour_prevu")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) {
+    console.error("[Supabase] Lecture impossible de la table « maintenance »", error);
+    return null;
+  }
+  return data as MaintenanceRow | null;
 }
 
 export async function fetchSeo(): Promise<SeoRow> {

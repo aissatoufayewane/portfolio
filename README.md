@@ -19,25 +19,30 @@ Tout ce qui s'affiche sur le site se modifie depuis un **espace d'administration
 - **Bilingue** : français à la racine (`/`), anglais sous `/en` ; le bouton FR / EN garde la même page.
 - **Mode clair / sombre**, mémorisé pour chaque visiteur.
 - **Formulaire de contact** protégé (validation dans le navigateur et sur le serveur, champ piège anti-robots).
-- **Téléchargement du CV** (PDF).
+- **CV** (PDF) ouvert dans un nouvel onglet, téléchargeable depuis le lecteur PDF.
+- **Galerie des projets en diaporama** (glisser du doigt, flèches, points, clavier).
+- **Page de maintenance** personnalisable, affichée à la place du site quand elle est activée dans l'Admin.
+- **Compteur de visites anonyme** (aucun cookie, aucune adresse IP).
 - **SEO** : titre et description par page, image de partage, plan du site (`/sitemap.xml`), `robots.txt`, balises `hreflang`.
 - **Accessibilité** : navigation au clavier, lien « Aller au contenu », textes alternatifs, contrastes, animations réduites si demandé.
 
 ### Espace d'administration (`/admin`)
 
-Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rôle `admin`). 11 modules :
+Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rôle `admin`). Un tableau de bord et 12 modules :
 
 | Module | Ce qu'il permet de modifier |
 |---|---|
+| Tableau de bord | Chiffres clés, **visiteurs** (aujourd'hui, 7 jours, 30 jours, total, graphique), derniers messages |
 | Profil et Hero | Nom, titre, accroche, présentation, photo |
 | À propos | Texte de présentation, centres d'intérêt, langues |
 | Compétences | Catégories et compétences, niveaux, ordre d'affichage |
 | Projets | Fiches projets, études de cas, étapes, galerie, publication / masquage, projets phares |
 | Expériences et formations | Frise du parcours |
 | Contact et réseaux | E-mail, WhatsApp, réseaux sociaux |
-| CV | Envoi, remplacement ou retrait du CV en PDF |
+| CV | Envoi, remplacement, **activation / désactivation** (sans supprimer le fichier) ou suppression du CV en PDF |
 | Apparence | Couleur principale, polices, thème par défaut (parmi des choix validés) |
 | SEO | Titre et description du site, image de partage, avec aperçus Google et réseaux sociaux |
+| Maintenance | Activation, titre et message (FR / EN), date de retour, aperçu en direct |
 | Messages | Lecture, réponse et suppression des messages du formulaire |
 | Sécurité | Changement du mot de passe, déconnexion de tous les appareils |
 
@@ -71,7 +76,7 @@ La traduction utilise la méthode intégrée à Next.js 16 (deux dictionnaires),
     ├── app/
     │   ├── (fr)/            Site en français (/ et /projets/…)
     │   ├── en/              Site en anglais (/en et /en/projets/…)
-    │   ├── admin/           Espace d'administration (connexion + 11 modules)
+    │   ├── admin/           Espace d'administration (connexion + tableau de bord + 12 modules)
     │   ├── sitemap.ts, robots.ts, global-not-found.tsx
     ├── components/          Composants du site (site/), de l'Admin (admin/) et d'interface (ui/)
     ├── lib/
@@ -101,7 +106,8 @@ Prérequis : Node.js, un compte Supabase.
 
 2. **Créer la base Supabase** : dans Supabase → SQL Editor, exécuter dans l'ordre :
    - `supabase/migrations/20261128120000_schema_initial.sql` (14 tables, règles RLS, stockage) ;
-   - `supabase/seed.sql` (contenu de départ).
+   - `supabase/seed.sql` (contenu de départ) ;
+   - `supabase/migrations/20261201120000_maintenance_cv_visites.sql` (maintenance, CV désactivable, compteur de visites).
 
 3. **Variables d'environnement** : copier `.env.example` en `.env.local` et renseigner l'adresse et la clé **publique** du projet
    Supabase (Project Settings → API Keys). La clé secrète (`service_role`) n'est jamais utilisée.
@@ -137,7 +143,7 @@ Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-t
 
 | Domaine | Résultat | Rapport |
 |---|---|---|
-| Sécurité | **76 tests réussis sur 76** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
+| Sécurité | **91 tests réussis sur 91** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
 | Performance et qualité (Lighthouse) | Performance **94 à 100**, Accessibilité, Bonnes pratiques et SEO **100**, sur mobile et ordinateur | [`docs/rapport-lighthouse.md`](docs/rapport-lighthouse.md) |
 | Tests en production | **25 tests réussis sur 25** : 196 liens, 4 tailles d'écran, clavier, Admin en ligne, CV, vrai téléphone | [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md) |
 
