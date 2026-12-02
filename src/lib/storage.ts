@@ -70,6 +70,34 @@ export const deleteMediaByUrl = (supabase: SupabaseClient, url: string | null | 
 export const deleteDocumentByUrl = (supabase: SupabaseClient, url: string | null | undefined) =>
   deleteByUrl(supabase, "documents", url);
 
+// --- Attestations de certification (bucket PRIVÉ « attestations ») ---------
+
+export type AttestationUpload = { ok: true; path: string; mime: string } | { ok: false; message: string };
+
+// Vérifie le contenu réel (PDF ou image JPG / PNG / WebP), puis envoie le fichier dans le bucket privé
+export async function uploadAttestation(supabase: SupabaseClient, file: File, maxBytes: number): Promise<AttestationUpload> {
+  if (file.size === 0) return { ok: false, message: "Le fichier est vide." };
+  if (file.size > maxBytes) return { ok: false, message: "Le fichier dépasse 4 Mo. Choisissez un fichier plus léger." };
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = isPdf(bytes) ? { mime: "application/pdf", extension: "pdf" } : detectImageType(bytes);
+  if (!kind) return { ok: false, message: "Format refusé : l'attestation doit être un vrai PDF ou une image (JPG, PNG, WebP)." };
+
+  const path = `${crypto.randomUUID()}.${kind.extension}`;
+  const { error } = await supabase.storage.from("attestations").upload(path, bytes, { contentType: kind.mime, upsert: false });
+  if (error) {
+    console.error("[Storage] Envoi de l'attestation impossible", error);
+    return { ok: false, message: "L'envoi de l'attestation a échoué. Réessayez." };
+  }
+  return { ok: true, path, mime: kind.mime };
+}
+
+export async function deleteAttestation(supabase: SupabaseClient, path: string | null | undefined) {
+  if (!path) return;
+  const { error } = await supabase.storage.from("attestations").remove([path]);
+  if (error) console.error("[Storage] Suppression de l'attestation impossible", error);
+}
+
 // --- CV (PDF) ---------------------------------------------------------------
 
 export const PDF_MAX_BYTES = 4 * 1024 * 1024; // 4 Mo (limite d'envoi de Vercel : 4,5 Mo)

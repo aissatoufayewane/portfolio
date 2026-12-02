@@ -4,7 +4,7 @@
 > Tous les tests sont réalisés **uniquement sur ce projet** (site https://aissatoufaye.vercel.app et sa base Supabase).
 > Aucun test n'a supprimé ou modifié de vraies données : les tests d'attaque visent des données de test créées pour l'occasion.
 
-## Synthèse (29/11/2026, mises à jour le 30/11/2026 : notification Gmail ; le 01/12/2026 : maintenance, CV, visiteurs)
+## Synthèse (29/11/2026, mises à jour le 30/11/2026 : notification Gmail ; le 01/12/2026 : maintenance, CV, visiteurs ; le 02/12/2026 : ressources, certifications, badge)
 
 | Domaine | Tests | Réussis | À compléter |
 |---|---|---|---|
@@ -18,7 +18,8 @@
 | 8. Revérification sur le site en ligne | 5 | 5 | 0 |
 | 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
 | 9 bis. Maintenance, CV, visiteurs | 15 | 15 | 0 |
-| **Total** | **91** | **91** | **0** |
+| 9 ter. Ressources, certifications, badge | 26 | 26 | 0 |
+| **Total** | **117** | **117** | **0** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -202,6 +203,43 @@ Tests 1 à 10 : appels directs à la base avec la clé **publique** (comme un vi
 | 15 | Bouton « Voir mon CV » | Nouvel onglet, PDF servi en lecture | `target="_blank"`, `rel="noopener noreferrer"`, aucun téléchargement forcé | ✅ |
 
 Vie privée du compteur : aucune adresse IP, aucun cookie, aucun navigateur enregistré. Seuls le jour, la page et un identifiant tiré au hasard (recréé chaque jour) sont gardés. L'administratrice connectée, les robots et le site en local ne sont pas comptés.
+
+## 9 ter. Ressources privées, certifications et badge (02/12/2026)
+
+Tests 1 à 13 : appels directs avec la clé **publique** (visiteur ou attaquant), sans passer par le site.
+
+| # | Test | Attendu | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | Lire les ressources | Refusé | Refusé (42501) | ✅ |
+| 2 | Ajouter une ressource | Refusé | Refusé (42501) | ✅ |
+| 3 | Lire les certifications | Seulement celles affichées | Liste vide tant qu'aucune n'est affichée | ✅ |
+| 4 | Ajouter une fausse certification | Refusé | Refusé (42501) | ✅ |
+| 5 | Lister le stockage privé « ressources » | Rien de visible | Liste vide | ✅ |
+| 6 | Déposer un fichier dans « ressources » | Refusé | Refusé (400) | ✅ |
+| 7 | Déposer un fichier dans « attestations » | Refusé | Refusé (400) | ✅ |
+| 8 | Ouvrir un fichier privé par une adresse publique | Refusé | Refusé (400 : bucket non public) | ✅ |
+| 9 | Lire le titre de la section Certifications | Autorisé | Autorisé | ✅ |
+| 10 | Changer le badge de disponibilité | Refusé | 0 ligne modifiée (RLS) | ✅ |
+| 11 | Attestation inexistante (`/attestations/999999`) | 404 | 404 | ✅ |
+| 12 | Ouvrir une ressource sans être connectée (`/admin/ressources/1/ouvrir`) | Renvoi vers la connexion | 307 → `/admin/login` | ✅ |
+| 13 | Ouvrir une attestation depuis l'Admin sans être connectée | Renvoi vers la connexion | 307 → `/admin/login` | ✅ |
+| 14 | Admin : ajout d'une ressource « lien » (YouTube) | Enregistrée, miniature affichée | Conforme | ✅ |
+| 15 | Admin : ajout d'une ressource « fichier » (PDF, nom avec accents et espaces) | Envoi direct au stockage privé, fiche enregistrée | Conforme (nom de fichier nettoyé) | ✅ |
+| 16 | Admin : « Ouvrir » le fichier | Lien temporaire, PDF affiché | 200 `application/pdf`, lien à jeton | ✅ |
+| 17 | Admin : filtres et recherche | Résultats filtrés | « Fichiers » → 1 résultat ; « youtube » → 1 résultat | ✅ |
+| 18 | Admin : modification puis suppression des deux ressources | Fiches et fichier supprimés | Conforme | ✅ |
+| 19 | Certification avec une date dans le futur | Refusé | « La date ne peut pas être dans le futur » | ✅ |
+| 20 | Certification avec attestation PDF (privée par défaut) | Enregistrée, attestation ouvrable depuis l'Admin | Conforme | ✅ |
+| 21 | Attestation **privée**, certification affichée : route publique et lien temporaire demandé directement au stockage | Refusés | 404 ; 400 | ✅ |
+| 22 | Attestation rendue **consultable** | Bouton « Voir l'attestation » ; lien temporaire | 302 → PDF (200) | ✅ |
+| 23 | Certification **masquée** (attestation toujours « consultable ») | Section absente, attestation inaccessible | Section absente ; 404 | ✅ |
+| 24 | Suppression de la certification | Fiche et attestation supprimées | Conforme (404 ensuite) | ✅ |
+| 25 | Badge « Disponible en freelance » | Pastille FR / EN (ordinateur et mobile) | « Disponible en freelance » / « Available for freelance » | ✅ |
+| 26 | Interrupteur rapide de maintenance (tableau de bord) | Activation puis désactivation immédiates | Conforme | ✅ |
+
+Après les tests : données de test supprimées, badge remis sur « Aucun », maintenance désactivée.
+
+Limite assumée : les fichiers de ressources (jusqu'à 50 Mo) partent directement du navigateur vers le stockage, sans passer par le serveur du site. Leur contenu n'est donc pas analysé octet par octet (contrairement au CV, aux images et aux attestations). Le risque est faible : seule l'administratrice connectée peut déposer, le bucket n'accepte que les types de documents prévus et 50 Mo maximum, et les fichiers restent privés.
 
 ## 10. Corrections apportées pendant le projet (test → résultat → correction)
 

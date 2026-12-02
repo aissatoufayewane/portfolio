@@ -36,6 +36,8 @@ type BaseFieldProps = {
   /** Type du champ (adapte le clavier sur téléphone : e-mail, téléphone, adresse web) */
   type?: "text" | "email" | "tel" | "url" | "date";
   autoComplete?: string;
+  /** Identifiant d'une liste de suggestions (<datalist>) */
+  list?: string;
 };
 
 // Champ texte simple ou zone de texte, avec étiquette toujours visible et erreur sous le champ
@@ -52,6 +54,7 @@ export function TextField({
   lang,
   type = "text",
   autoComplete,
+  list,
 }: BaseFieldProps) {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   const common = {
@@ -78,7 +81,7 @@ export function TextField({
       {multiline ? (
         <textarea rows={rows} className={cn(FIELD_CLASS, "resize-y")} {...common} />
       ) : (
-        <input type={type} autoComplete={autoComplete} className={FIELD_CLASS} {...common} />
+        <input type={type} autoComplete={autoComplete} list={list} className={FIELD_CLASS} {...common} />
       )}
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted-foreground">

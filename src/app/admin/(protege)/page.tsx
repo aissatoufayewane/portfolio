@@ -8,12 +8,12 @@ import {
   Inbox,
   Plus,
   Sparkles,
-  TriangleAlert,
   UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { MaintenanceQuickToggle } from "@/components/admin/dashboard/MaintenanceQuickToggle";
 import { VisitsChart } from "@/components/admin/dashboard/VisitsChart";
 import { getDashboardStats, getMaintenanceForAdmin, getVisitStats } from "@/lib/data/admin";
 import { getSiteIdentity } from "@/lib/data/site";
@@ -90,16 +90,8 @@ export default async function AdminDashboardPage() {
         description="Voici l'état de votre portfolio. Tout ce qui est visible sur le site se modifie depuis ce menu."
       />
 
-      {/* Rappel bien visible quand le site est fermé aux visiteurs */}
-      {maintenance?.active && (
-        <Link
-          href="/admin/maintenance"
-          className="mb-6 flex items-center gap-3 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm font-medium text-foreground no-underline hover:border-warning"
-        >
-          <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden="true" />
-          Le site est en maintenance : les visiteurs voient la page de maintenance. Cliquez ici pour la désactiver.
-        </Link>
-      )}
+      {/* Interrupteur rapide du mode maintenance (orange et bien visible quand il est activé) */}
+      {maintenance && <MaintenanceQuickToggle active={maintenance.active} />}
 
       {/* Visiteurs (compteur anonyme) */}
       <section aria-labelledby="titre-visiteurs" className="mb-6 rounded-xl border bg-card p-6 text-card-foreground">

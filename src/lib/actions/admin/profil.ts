@@ -7,6 +7,26 @@ import { TAGS } from "@/lib/data/content";
 import { deleteMediaByUrl, uploadImage } from "@/lib/storage";
 import { profilSchema } from "@/lib/validations/profil";
 import { ACCESS_DENIED, SAVE_FAILED, emptyToNull, type AdminActionResult } from "@/lib/actions/admin/result";
+import { runAdminAction } from "@/lib/actions/admin/run";
+import { STATUT_LABELS, statutSchema } from "@/lib/validations/profil-statut";
+
+// Badge de disponibilité affiché dans le Hero (enregistré dès qu'il est choisi)
+export async function updateStatut(statut: unknown): Promise<AdminActionResult> {
+  return runAdminAction("badge de disponibilité", async (supabase) => {
+    const parsed = statutSchema.safeParse(statut);
+    if (!parsed.success) return { ok: false, message: "Choisissez un badge dans la liste." };
+    const { error } = await supabase.from("profil").update({ statut: parsed.data }).eq("id", 1);
+    if (error) {
+      console.error("[Admin] Badge de disponibilité", error);
+      return SAVE_FAILED;
+    }
+    updateTag(TAGS.profil);
+    return {
+      ok: true,
+      message: parsed.data === "aucun" ? "Badge retiré du site." : `Badge « ${STATUT_LABELS[parsed.data]} » affiché sur le site.`,
+    };
+  });
+}
 
 // Enregistre le module Profil et Hero (textes + photo facultative)
 export async function updateProfil(formData: FormData): Promise<AdminActionResult> {

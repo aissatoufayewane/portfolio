@@ -7,6 +7,25 @@ import { SAVE_FAILED, emptyToNull, type AdminActionResult } from "@/lib/actions/
 import { runAdminAction } from "@/lib/actions/admin/run";
 import { maintenanceSchema } from "@/lib/validations/maintenance";
 
+// Interrupteur rapide du tableau de bord : active ou désactive la maintenance sans toucher aux textes
+export async function setMaintenanceActive(active: unknown): Promise<AdminActionResult> {
+  return runAdminAction("interrupteur maintenance", async (supabase) => {
+    if (typeof active !== "boolean") return { ok: false, message: "Valeur invalide." };
+    const { error } = await supabase.from("maintenance").update({ active }).eq("id", 1);
+    if (error) {
+      console.error("[Admin] Interrupteur maintenance", error);
+      return SAVE_FAILED;
+    }
+    updateTag(TAGS.maintenance);
+    return {
+      ok: true,
+      message: active
+        ? "Mode maintenance ACTIVÉ : les visiteurs voient la page de maintenance."
+        : "Mode maintenance désactivé : le site est de nouveau ouvert aux visiteurs.",
+    };
+  });
+}
+
 // Enregistre le module Maintenance : activation, titre et message (FR / EN), date de retour facultative
 export async function updateMaintenance(input: unknown): Promise<AdminActionResult> {
   return runAdminAction("maintenance", async (supabase) => {

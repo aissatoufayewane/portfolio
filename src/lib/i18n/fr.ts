@@ -3,6 +3,7 @@
 // Le dictionnaire anglais (en.ts) doit avoir exactement les mêmes clés : TypeScript le vérifie.
 export const fr = {
   meta: { htmlLang: "fr", ogLocale: "fr_FR", dateLocale: "fr-FR" },
+  certifications: { obtained: "Obtenue en", verify: "Vérifier", certificate: "Voir l'attestation" },
   maintenance: {
     label: "Maintenance",
     // {date} est remplacé par la date (ex. « lundi 15 décembre 2026 »)
@@ -30,7 +31,9 @@ export const fr = {
   menu: { open: "Ouvrir le menu", close: "Fermer le menu", label: "Menu principal" },
   theme: { toLight: "Activer le mode clair", toDark: "Activer le mode sombre" },
   language: { group: "Langue du site", fr: "Français", en: "English" },
-  hero: { seeProjects: "Voir mes projets", contactMe: "Me contacter", greeting: "Bonjour, je suis" },
+  hero: { seeProjects: "Voir mes projets", contactMe: "Me contacter", greeting: "Bonjour, je suis",
+    status: { en_poste: "En poste", en_stage: "En stage", disponible: "Disponible", freelance: "Disponible en freelance" },
+  },
   about: { whoIAm: "Qui je suis", drives: "Ce qui m'anime", languages: "Langues" },
   skills: { levels: { avance: "Avancé", intermediaire: "Intermédiaire", notions: "Notions" } },
   projects: {

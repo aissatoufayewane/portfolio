@@ -1,4 +1,5 @@
 import type { AboutProps } from "@/components/site/sections/About";
+import type { CertificationsProps } from "@/components/site/sections/Certifications";
 import type { ContactProps } from "@/components/site/sections/Contact";
 import type { ExperienceProps } from "@/components/site/sections/Experience";
 import type { HeroProps } from "@/components/site/sections/Hero";
@@ -6,6 +7,7 @@ import type { ProjectSummary, ProjectsProps } from "@/components/site/sections/P
 import type { SkillLevel, SkillsProps } from "@/components/site/sections/Skills";
 import {
   fetchCategoriesCompetences,
+  fetchCertifications,
   fetchCentresInteret,
   fetchExperiences,
   fetchLangues,
@@ -81,6 +83,8 @@ export async function getHeroContent(locale: Locale = "fr"): Promise<HeroProps> 
     intro: pick(profil, "intro", locale),
     photoUrl: profil.photo_url ?? undefined,
     photoAlt: pick(profil, "photo_alt", locale),
+    // Badge de disponibilité (aucun badge si la valeur est absente ou « aucun »)
+    status: profil.statut && profil.statut !== "aucun" ? profil.statut : undefined,
   };
 }
 
@@ -206,6 +210,25 @@ export async function getContactContent(locale: Locale = "fr"): Promise<ContactP
 export async function getSocialLinks() {
   const liens = await fetchLiensSociaux();
   return liens.map((lien) => ({ label: lien.reseau, url: lien.url, icon: lien.icone }));
+}
+
+// Section Certifications : seulement les certifications choisies dans l'Admin (liste vide = section masquée)
+export async function getCertificationsContent(locale: Locale = "fr"): Promise<CertificationsProps> {
+  const [section, certifications] = await Promise.all([getSection("certifications", locale), fetchCertifications()]);
+  return {
+    title: section.title,
+    highlight: section.highlight,
+    intro: section.intro,
+    items: certifications.map((item) => ({
+      id: item.id,
+      title: pick(item, "titre", locale),
+      issuer: item.organisme,
+      date: item.date_obtention,
+      verifyUrl: item.lien_verification ?? undefined,
+      // Lien vers la route qui vérifie les droits et délivre un lien temporaire
+      certificateUrl: item.attestation_chemin && item.attestation_publique ? `/attestations/${item.id}` : undefined,
+    })),
+  };
 }
 
 // Page de maintenance : null si le site est ouvert normalement

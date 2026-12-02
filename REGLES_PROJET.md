@@ -101,6 +101,10 @@ portfolio/
   - table `maintenance` (une ligne) : lecture publique, modification admin uniquement ; quand elle est active, les pages publiques FR / EN affichent la page de maintenance avec `noindex`, l'Admin reste accessible ; en cas d'erreur de lecture, le site s'affiche normalement ;
   - colonne `profil.cv_actif` : masque le bouton du CV sans supprimer le fichier ; le CV s'ouvre dans un nouvel onglet et est enregistré sous le nom lisible `CV-Prenom-NOM.pdf` ;
   - table `visites` : le public peut seulement **ajouter** une visite du jour (`visiteur`, `page`), jamais lire, modifier ni supprimer ; statistiques lues par la fonction `statistiques_visites()` (sécurité de l'appelant, réservée à l'admin) ; aucune IP, aucun cookie ; admin connectée, robots et développement local non comptés.
+- **Ressources, certifications et badge** (validés par Aissatou le 02/12/2026, migration `20261202120000_ressources_certifications_badge.sql`) :
+  - table `ressources` et bucket **privé** `ressources` (50 Mo, PDF / Word / PowerPoint / Excel / images) : lecture et écriture réservées à l'admin ; envoi direct navigateur → stockage avec la session admin ; ouverture uniquement par un lien temporaire (5 min) via `/admin/ressources/[id]/ouvrir` ; rien n'est affiché sur le site public ;
+  - table `certifications` (lecture publique limitée aux certifications **affichées**) et bucket **privé** `attestations` (PDF / JPG / PNG / WebP, 4 Mo, contenu vérifié par signature) ; une attestation n'est ouvrable par un visiteur (lien temporaire de 2 min via `/attestations/[id]`) que si la certification est affichée **et** l'attestation rendue consultable (désactivé par défaut) ;
+  - colonne `profil.statut` (aucun, en poste, en stage, disponible, freelance) : pastille FR / EN dans le Hero.
 - **Notification des messages sur Gmail** (service Resend, validé par Aissatou le 30/11/2026) :
   - la clé `RESEND_API_KEY` est secrète : `.env.local` et Vercel (type « Secret ») uniquement, jamais de préfixe `NEXT_PUBLIC_` ;
   - l'e-mail part seulement après l'enregistrement du message, et jamais pour un robot (champ piège rempli) ;

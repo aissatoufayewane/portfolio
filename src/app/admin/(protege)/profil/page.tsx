@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { ProfilForm } from "@/components/admin/ProfilForm";
+import { StatutPicker } from "@/components/admin/StatutPicker";
 import { getProfilForAdmin } from "@/lib/data/admin";
 
 export const metadata: Metadata = { title: "Profil et Hero" };
@@ -18,6 +19,7 @@ export default async function ProfilPage() {
         title="Profil et Hero"
         description="Ce qui s'affiche en haut de votre site : votre nom, votre titre, votre accroche et votre photo."
       />
+      <StatutPicker initial={profil.statut ?? "aucun"} />
       <ProfilForm
         photoUrl={profil.photo_url}
         initial={{

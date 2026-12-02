@@ -1,5 +1,6 @@
 import type { Apparence } from "@/lib/appearance";
 import { storagePathFromUrl } from "@/lib/storage";
+import type { Statut } from "@/lib/validations/profil-statut";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -31,6 +32,8 @@ export async function getProfilForAdmin() {
     photo_url: string | null;
     photo_alt_fr: string;
     photo_alt_en: string | null;
+    /** Absent tant que la migration du 02/12/2026 n'est pas exécutée */
+    statut?: Statut;
   };
 }
 
@@ -314,6 +317,85 @@ export async function getSeoForAdmin() {
     description_fr: string;
     description_en: string | null;
     image_partage_url: string | null;
+  };
+}
+
+export type AdminCertification = {
+  id: number;
+  titre_fr: string;
+  titre_en: string | null;
+  organisme: string;
+  date_obtention: string;
+  lien_verification: string | null;
+  attestation_chemin: string | null;
+  attestation_type: string | null;
+  afficher: boolean;
+  attestation_publique: boolean;
+  ordre: number;
+};
+
+// Module Certifications : texte de la section + toutes les certifications (affichées ou non).
+// null si la table n'existe pas encore.
+export async function getCertificationsForAdmin() {
+  const supabase = await createServerSupabase();
+  const [section, certifications] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("titre_fr, titre_en, mot_en_valeur_fr, mot_en_valeur_en, intro_fr, intro_en")
+      .eq("cle", "certifications")
+      .maybeSingle(),
+    supabase.from("certifications").select("*").order("ordre").order("id"),
+  ]);
+  if (certifications.error || !section.data) {
+    console.error("[Admin] Lecture impossible : certifications", certifications.error?.code ?? section.error?.code);
+    return null;
+  }
+  return {
+    section: section.data as {
+      titre_fr: string;
+      titre_en: string | null;
+      mot_en_valeur_fr: string | null;
+      mot_en_valeur_en: string | null;
+      intro_fr: string | null;
+      intro_en: string | null;
+    },
+    certifications: (certifications.data ?? []) as AdminCertification[],
+  };
+}
+
+export type AdminResource = {
+  id: number;
+  titre: string;
+  description: string | null;
+  type: "fichier" | "lien";
+  categorie_lien: "video" | "article" | "tutoriel" | "formation" | "autre" | null;
+  url: string | null;
+  fichier_nom: string | null;
+  fichier_taille: number | null;
+  fichier_type: string | null;
+  module: string | null;
+  thematique: string | null;
+  competence_id: number | null;
+  cree_le: string;
+};
+
+// Ressources de cours (privées) + liste des compétences pour les classer. null si la table n'existe pas encore.
+export async function getResourcesForAdmin() {
+  const supabase = await createServerSupabase();
+  const [ressources, competences] = await Promise.all([
+    supabase
+      .from("ressources")
+      .select("id, titre, description, type, categorie_lien, url, fichier_nom, fichier_taille, fichier_type, module, thematique, competence_id, cree_le")
+      .order("cree_le", { ascending: false }),
+    supabase.from("competences").select("id, nom_fr").order("nom_fr"),
+  ]);
+  if (ressources.error) {
+    console.error("[Admin] Lecture impossible : ressources", ressources.error.code);
+    return null;
+  }
+  return {
+    ressources: (ressources.data ?? []) as AdminResource[],
+    competences: (competences.data ?? []) as { id: number; nom_fr: string }[],
   };
 }
 

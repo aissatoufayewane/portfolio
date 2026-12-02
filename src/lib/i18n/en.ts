@@ -3,6 +3,7 @@ import type { Dictionary } from "@/lib/i18n/fr";
 // Dictionnaire ANGLAIS : mêmes clés que fr.ts (une clé oubliée = erreur TypeScript)
 export const en: Dictionary = {
   meta: { htmlLang: "en", ogLocale: "en_US", dateLocale: "en-GB" },
+  certifications: { obtained: "Obtained in", verify: "Verify", certificate: "View certificate" },
   maintenance: {
     label: "Maintenance",
     expectedReturn: "Expected back on {date}",
@@ -29,7 +30,9 @@ export const en: Dictionary = {
   menu: { open: "Open menu", close: "Close menu", label: "Main menu" },
   theme: { toLight: "Switch to light mode", toDark: "Switch to dark mode" },
   language: { group: "Site language", fr: "Français", en: "English" },
-  hero: { seeProjects: "See my projects", contactMe: "Contact me", greeting: "Hi, I'm" },
+  hero: { seeProjects: "See my projects", contactMe: "Contact me", greeting: "Hi, I'm",
+    status: { en_poste: "Currently employed", en_stage: "Currently interning", disponible: "Available", freelance: "Available for freelance" },
+  },
   about: { whoIAm: "Who I am", drives: "What drives me", languages: "Languages" },
   skills: { levels: { avance: "Advanced", intermediaire: "Intermediate", notions: "Basics" } },
   projects: {

@@ -23,23 +23,27 @@ Tout ce qui s'affiche sur le site se modifie depuis un **espace d'administration
 - **Galerie des projets en diaporama** (glisser du doigt, flèches, points, clavier).
 - **Page de maintenance** personnalisable, affichée à la place du site quand elle est activée dans l'Admin.
 - **Compteur de visites anonyme** (aucun cookie, aucune adresse IP).
+- **Badge de disponibilité** dans le Hero (en poste, en stage, disponible, disponible en freelance).
+- **Section Certifications** (affichée seulement si des certifications sont sélectionnées), avec lien de vérification et attestation si elle est rendue consultable.
 - **SEO** : titre et description par page, image de partage, plan du site (`/sitemap.xml`), `robots.txt`, balises `hreflang`.
 - **Accessibilité** : navigation au clavier, lien « Aller au contenu », textes alternatifs, contrastes, animations réduites si demandé.
 
 ### Espace d'administration (`/admin`)
 
-Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rôle `admin`). Un tableau de bord et 12 modules :
+Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rôle `admin`). Un tableau de bord et 14 modules :
 
 | Module | Ce qu'il permet de modifier |
 |---|---|
-| Tableau de bord | Chiffres clés, **visiteurs** (aujourd'hui, 7 jours, 30 jours, total, graphique), derniers messages |
-| Profil et Hero | Nom, titre, accroche, présentation, photo |
+| Tableau de bord | Chiffres clés, **visiteurs** (aujourd'hui, 7 jours, 30 jours, total, graphique), **interrupteur rapide de maintenance**, derniers messages |
+| Profil et Hero | Nom, titre, accroche, présentation, photo, **badge de disponibilité** |
 | À propos | Texte de présentation, centres d'intérêt, langues |
 | Compétences | Catégories et compétences, niveaux, ordre d'affichage |
 | Projets | Fiches projets, études de cas, étapes, galerie, publication / masquage, projets phares |
 | Expériences et formations | Frise du parcours |
 | Contact et réseaux | E-mail, WhatsApp, réseaux sociaux |
 | CV | Envoi, remplacement, **activation / désactivation** (sans supprimer le fichier) ou suppression du CV en PDF |
+| Certifications | Intitulé, organisme, date d'obtention, lien de vérification, attestation (privée ou consultable), affichage sur le portfolio, ordre |
+| Mes ressources (privé) | Supports de cours et documents (50 Mo), liens externes (YouTube, articles, tutoriels, formations), classés par module, thématique et compétence ; recherche et filtres |
 | Apparence | Couleur principale, polices, thème par défaut (parmi des choix validés) |
 | SEO | Titre et description du site, image de partage, avec aperçus Google et réseaux sociaux |
 | Maintenance | Activation, titre et message (FR / EN), date de retour, aperçu en direct |
@@ -76,7 +80,7 @@ La traduction utilise la méthode intégrée à Next.js 16 (deux dictionnaires),
     ├── app/
     │   ├── (fr)/            Site en français (/ et /projets/…)
     │   ├── en/              Site en anglais (/en et /en/projets/…)
-    │   ├── admin/           Espace d'administration (connexion + tableau de bord + 12 modules)
+    │   ├── admin/           Espace d'administration (connexion + tableau de bord + 14 modules)
     │   ├── sitemap.ts, robots.ts, global-not-found.tsx
     ├── components/          Composants du site (site/), de l'Admin (admin/) et d'interface (ui/)
     ├── lib/
@@ -107,7 +111,8 @@ Prérequis : Node.js, un compte Supabase.
 2. **Créer la base Supabase** : dans Supabase → SQL Editor, exécuter dans l'ordre :
    - `supabase/migrations/20261128120000_schema_initial.sql` (14 tables, règles RLS, stockage) ;
    - `supabase/seed.sql` (contenu de départ) ;
-   - `supabase/migrations/20261201120000_maintenance_cv_visites.sql` (maintenance, CV désactivable, compteur de visites).
+   - `supabase/migrations/20261201120000_maintenance_cv_visites.sql` (maintenance, CV désactivable, compteur de visites) ;
+   - `supabase/migrations/20261202120000_ressources_certifications_badge.sql` (ressources privées, certifications, badge).
 
 3. **Variables d'environnement** : copier `.env.example` en `.env.local` et renseigner l'adresse et la clé **publique** du projet
    Supabase (Project Settings → API Keys). La clé secrète (`service_role`) n'est jamais utilisée.
@@ -143,7 +148,7 @@ Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-t
 
 | Domaine | Résultat | Rapport |
 |---|---|---|
-| Sécurité | **91 tests réussis sur 91** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
+| Sécurité | **117 tests réussis sur 117** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
 | Performance et qualité (Lighthouse) | Performance **94 à 100**, Accessibilité, Bonnes pratiques et SEO **100**, sur mobile et ordinateur | [`docs/rapport-lighthouse.md`](docs/rapport-lighthouse.md) |
 | Tests en production | **25 tests réussis sur 25** : 196 liens, 4 tailles d'écran, clavier, Admin en ligne, CV, vrai téléphone | [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md) |
 

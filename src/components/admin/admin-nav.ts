@@ -1,5 +1,7 @@
 import {
   AtSign,
+  Award,
+  Library,
   BriefcaseBusiness,
   Construction,
   FileText,
@@ -42,6 +44,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/experiences", label: "Expériences et formations", icon: BriefcaseBusiness, description: "Votre parcours professionnel et vos diplômes." },
       { href: "/admin/contact", label: "Contact et réseaux", icon: AtSign, description: "E-mail, WhatsApp et liens vers vos réseaux." },
       { href: "/admin/cv", label: "CV", icon: FileText, description: "Le fichier PDF ouvert par le bouton « Voir mon CV »." },
+      { href: "/admin/certifications", label: "Certifications", icon: Award, description: "Certifications, attestations et liens de vérification." },
+    ],
+  },
+  {
+    label: "Espace personnel",
+    items: [
+      { href: "/admin/ressources", label: "Mes ressources", icon: Library, description: "Supports de cours, documents et liens (privé)." },
     ],
   },
   {
