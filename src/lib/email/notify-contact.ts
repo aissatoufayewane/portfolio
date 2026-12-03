@@ -92,9 +92,14 @@ Le message est aussi enregistré dans l'Admin, rubrique Messages.`;
       console.error(`[Contact] Envoi de la notification e-mail refusé par Resend (code ${response.status})`);
     }
   } catch (error) {
-    // Type d'erreur seulement (délai dépassé, réseau…) : jamais le message complet, qui pourrait contenir la clé
-    const name = error instanceof Error ? error.name : "inconnue";
-    const cause = (error as { cause?: { code?: string } })?.cause?.code;
-    console.error(`[Contact] Service d'envoi d'e-mails injoignable (${name}${cause ? `, ${cause}` : ""})`);
+    // Diagnostic SANS secret : la clé est masquée dans les messages, et on ne décrit que sa FORME
+    // (longueur, préfixe « re_ », caractères autorisés dans un en-tête HTTP).
+    const mask = (text: unknown) => String(text ?? "").split(apiKey).join("***").slice(0, 200);
+    const err = error as { name?: string; message?: string; cause?: { name?: string; code?: string; message?: string } };
+    const keyShape = `clé : ${apiKey.length} caractères, commence par re_ : ${apiKey.startsWith("re_")}, caractères valides : ${/^[\x21-\x7e]+$/.test(apiKey)}`;
+    console.error(
+      `[Contact] Service d'envoi d'e-mails injoignable (${err?.name ?? "inconnue"} : ${mask(err?.message)}` +
+        `${err?.cause ? ` | cause : ${err.cause.name ?? ""} ${err.cause.code ?? ""} ${mask(err.cause.message)}` : ""}) — ${keyShape}`,
+    );
   }
 }
