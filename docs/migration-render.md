@@ -24,7 +24,7 @@
 | Routes API (`/attestations/[id]`…) | Fonctionnent | 404 pour une attestation inexistante |
 | Optimisation des images (`next/image` + `sharp`) | Fonctionne sans configuration | Image servie en 200 |
 | En-têtes de sécurité (`next.config.ts`) | Conservés (envoyés par Next.js lui-même) | CSP, `X-Frame-Options: DENY`, `nosniff` présents |
-| `after()` (notification Gmail) | Pris en charge par `next start` ; délai d'arrêt de 30 s (`maxShutdownDelaySeconds`) | À vérifier en ligne (phase 6) |
+| `after()` (notification Gmail) | Pris en charge par `next start` ; délai d'arrêt de 30 s par défaut chez Render (`maxShutdownDelaySeconds` refusé en offre gratuite, à ajouter avec une offre payante) | À vérifier en ligne (phase 6) |
 | Cache des pages (`"use cache"`, `updateTag`) | Fonctionne avec **une seule instance** (cache propre à chaque instance) | `numInstances: 1` |
 | CORS | Non concerné : le navigateur ne parle qu'au site ; Supabase est appelé avec sa propre clé | — |
 | Redirections | Aucune redirection propre à Vercel (pas de `vercel.json`) | — |

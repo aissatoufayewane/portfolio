@@ -29,8 +29,9 @@ services:
     autoDeployTrigger: commit
     # Une seule instance : le cache des pages est propre à chaque instance (voir docs/migration-render.md)
     numInstances: 1
-    # Laisse au serveur le temps de terminer les envois en cours (notification e-mail via after())
-    maxShutdownDelaySeconds: 30
+    # Délai d'arrêt : Render laisse 30 s par défaut au serveur pour terminer les envois en cours
+    # (notification e-mail via after()). Le réglage `maxShutdownDelaySeconds` n'est pas accepté
+    # en offre gratuite : à ajouter (valeur 30) seulement avec une offre payante.
     envVars:
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
