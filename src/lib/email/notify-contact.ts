@@ -25,8 +25,10 @@ function oneLine(text: string): string {
 }
 
 export async function notifyNewContactMessage({ name, email, message }: ContactNotification): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_NOTIFY_EMAIL;
+  // .trim() : retire un espace ou un retour à la ligne collé par erreur avec la valeur
+  // (une clé « abîmée » fait échouer l'appel avant même son envoi)
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.CONTACT_NOTIFY_EMAIL?.trim();
 
   // Sans réglage, pas d'e-mail : le message reste visible dans l'Admin.
   if (!apiKey || !to) {
@@ -89,7 +91,10 @@ Le message est aussi enregistré dans l'Admin, rubrique Messages.`;
       // On note seulement le code d'erreur : jamais la clé ni le contenu du message
       console.error(`[Contact] Envoi de la notification e-mail refusé par Resend (code ${response.status})`);
     }
-  } catch {
-    console.error("[Contact] Service d'envoi d'e-mails injoignable");
+  } catch (error) {
+    // Type d'erreur seulement (délai dépassé, réseau…) : jamais le message complet, qui pourrait contenir la clé
+    const name = error instanceof Error ? error.name : "inconnue";
+    const cause = (error as { cause?: { code?: string } })?.cause?.code;
+    console.error(`[Contact] Service d'envoi d'e-mails injoignable (${name}${cause ? `, ${cause}` : ""})`);
   }
 }
