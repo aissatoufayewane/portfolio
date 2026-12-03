@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ExternalLink, LoaderCircle, Save, TriangleAlert } from "lucide-react";
 import { BilingualField, FIELD_CLASS, FieldError, FormStatus, TextField } from "@/components/admin/forms/fields";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { ImageUpload } from "@/components/admin/forms/ImageUpload";
 import { Toggle } from "@/components/admin/forms/Toggle";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ function Block({ id, title, description, children }: { id: string; title: string
 // Fiche d'un projet : carte, adresse, image de couverture, étude de cas, publication
 export function ProjectForm({ projectId, initial, coverUrl }: ProjectFormProps) {
   const router = useRouter();
+  const adminHref = useAdminHref();
   const isNew = !projectId;
   const [cover, setCover] = useState<File | null>(null);
   const [coverError, setCoverError] = useState<string | undefined>();
@@ -74,7 +76,7 @@ export function ProjectForm({ projectId, initial, coverUrl }: ProjectFormProps) 
 
     if (result.ok) {
       setCover(null);
-      if (isNew && result.id) router.push(`/admin/projets/${result.id}`); // on continue sur la fiche (étapes)
+      if (isNew && result.id) router.push(adminHref(`/projets/${result.id}`)); // on continue sur la fiche (étapes)
       else router.refresh();
     } else if (result.fieldErrors) {
       for (const [field, messages] of Object.entries(result.fieldErrors)) {
@@ -87,7 +89,7 @@ export function ProjectForm({ projectId, initial, coverUrl }: ProjectFormProps) 
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-      <Link href="/admin/projets" className="inline-flex items-center gap-1 text-sm font-medium no-underline hover:underline">
+      <Link href={adminHref("/projets")} className="inline-flex items-center gap-1 text-sm font-medium no-underline hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Retour à la liste des projets
       </Link>

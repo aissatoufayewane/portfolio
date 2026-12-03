@@ -23,6 +23,7 @@ Les noms sont listés dans `.env.example` (sans valeurs). Les valeurs sont dans 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé **publique** Supabase (la sécurité repose sur la RLS) | Non | Supabase → Project Settings → API Keys → *Publishable key* |
 | `NEXT_PUBLIC_SITE_URL` | Adresse publique du site (plan du site, robots.txt, partage) | Non | Facultative sur Vercel ; **obligatoire hors Vercel** |
 | `RESEND_API_KEY` | Envoi de la notification Gmail des messages | **Oui** | resend.com → API Keys (recréer une clé si elle est perdue) |
+| `ADMIN_PATH` | Adresse personnalisée de l'Admin (ajoutée le 04/12/2026) ; `/admin` répond alors 404 | **À garder pour soi** | Choisie par l'administratrice : la noter dans un gestionnaire de mots de passe ; la même sur chaque hébergeur |
 | `CONTACT_NOTIFY_EMAIL` | Adresse qui reçoit les notifications | Non (mais personnelle) | Adresse du compte Resend |
 
 Règles :

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { type AdminActionResult } from "@/lib/actions/admin/result";
+import { adminHref } from "@/lib/admin-path";
 import { runAdminAction } from "@/lib/actions/admin/run";
 import { AdminAccessError, requireAdmin } from "@/lib/auth/require-admin";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -82,9 +83,9 @@ export async function signOutEverywhere(): Promise<AdminActionResult> {
       return FAILED;
     }
   } catch (error) {
-    if (error instanceof AdminAccessError) redirect("/admin/login");
+    if (error instanceof AdminAccessError) redirect(adminHref("/login"));
     console.error("[Admin] Erreur inattendue (déconnexion globale)");
     return FAILED;
   }
-  redirect("/admin/login");
+  redirect(adminHref("/login"));
 }

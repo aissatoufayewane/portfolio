@@ -4,7 +4,7 @@
 > Tous les tests sont réalisés **uniquement sur ce projet** (site https://aissatoufaye.vercel.app et sa base Supabase).
 > Aucun test n'a supprimé ou modifié de vraies données : les tests d'attaque visent des données de test créées pour l'occasion.
 
-## Synthèse (29/11/2026, mises à jour le 30/11/2026 : notification Gmail ; le 01/12/2026 : maintenance, CV, visiteurs ; le 02/12/2026 : ressources, certifications, badge)
+## Synthèse (29/11/2026, mises à jour le 30/11/2026 : notification Gmail ; le 01/12/2026 : maintenance, CV, visiteurs ; le 02/12/2026 : ressources, certifications, badge ; le 04/12/2026 : adresse Admin, limitation des connexions)
 
 | Domaine | Tests | Réussis | À compléter |
 |---|---|---|---|
@@ -19,7 +19,8 @@
 | 9. Audit Supabase (Security Advisor) | 1 | 1 | 0 |
 | 9 bis. Maintenance, CV, visiteurs | 15 | 15 | 0 |
 | 9 ter. Ressources, certifications, badge | 26 | 26 | 0 |
-| **Total** | **117** | **117** | **0** |
+| 9 quater. Adresse Admin, connexions, tableau | 16 | 16 | 0 |
+| **Total** | **133** | **133** | **0** |
 
 **Aucune faille ouverte connue.** Les points d'amélioration restants sont décrits en section 11.
 
@@ -240,6 +241,29 @@ Tests 1 à 13 : appels directs avec la clé **publique** (visiteur ou attaquant)
 Après les tests : données de test supprimées, badge remis sur « Aucun », maintenance désactivée.
 
 Limite assumée : les fichiers de ressources (jusqu'à 50 Mo) partent directement du navigateur vers le stockage, sans passer par le serveur du site. Leur contenu n'est donc pas analysé octet par octet (contrairement au CV, aux images et aux attestations). Le risque est faible : seule l'administratrice connectée peut déposer, le bucket n'accepte que les types de documents prévus et 50 Mo maximum, et les fichiers restent privés.
+
+## 9 quater. Adresse Admin personnalisée, limitation des connexions, tableau des ressources (04/12/2026)
+
+| # | Test | Attendu | Résultat | Statut |
+|---|---|---|---|---|
+| 1 | `/admin`, `/admin/login`, `/admin/messages`, `/admin/ressources/1/ouvrir` (adresse personnalisée définie) | 404 | 404 pour les 4 | ✅ |
+| 2 | Adresse personnalisée sans connexion | Renvoi vers la connexion (à l'adresse personnalisée) | 307 → `…/login` | ✅ |
+| 3 | Page de connexion à l'adresse personnalisée | Affichée | 200 | ✅ |
+| 4 | Route d'ouverture de ressource à l'adresse personnalisée, sans connexion | Renvoi vers la connexion | 307 → `…/login` | ✅ |
+| 5 | `robots.txt` | Ne cite plus l'Admin | « Allow: / » seulement | ✅ |
+| 6 | Adresse personnalisée sur le site public (accueil, EN, projet, plan du site, robots.txt) | Jamais présente | Absente partout | ✅ |
+| 7 | Liens de l'Admin connecté | Tous à l'adresse personnalisée | 25 liens, 0 lien `/admin` | ✅ |
+| 8 | Les 15 pages de l'Admin et la navigation par le menu | Fonctionnent, page active signalée | 200 partout, menu à jour | ✅ |
+| 9 | Lire la table `tentatives_connexion` (clé publique) | Refusé | Refusé (42501) | ✅ |
+| 10 | Écrire dans la table (clé publique) | Refusé | Refusé (42501) | ✅ |
+| 11 | 4 échecs enregistrés pour une empreinte de test | Blocage de 5 min au 4ᵉ | 0, 0, 0, puis 300 secondes | ✅ |
+| 12 | Se débloquer soi-même (clé publique) | Refusé | Refusé (permission denied) | ✅ |
+| 13 | Empreinte invalide | Refusée | Refusée (400) | ✅ |
+| 14 | Test réel par l'administratrice : 4 mauvais mots de passe, puis le bon | Message de blocage, même avec le bon mot de passe ; connexion possible après 5 min | Conforme | ✅ |
+| 15 | Tableau des ressources : tri (titre, type, date), filtre par module, recherche | Résultats corrects | A→Z, Z→A, par type ; filtre et recherche conformes ; ressources de test supprimées | ✅ |
+| 16 | Tableau sur téléphone (375 px) | Cartes à la place du tableau, sans débordement | Conforme | ✅ |
+
+Limites assumées : l'adresse personnalisée est une protection **en plus** (elle écarte les robots qui testent `/admin`), pas la protection principale (mot de passe, rôle admin, RLS). Le blocage vise un appareil ou une connexion internet (empreinte de l'IP) : un attaquant qui change d'adresse IP n'est pas bloqué, mais la protection de Supabase contre les essais répétés reste active ; inversement, plusieurs personnes partageant la même adresse IP (même réseau) partagent le compteur.
 
 ## 10. Corrections apportées pendant le projet (test → résultat → correction)
 

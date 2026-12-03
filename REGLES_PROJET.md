@@ -84,7 +84,9 @@ portfolio/
 - **Aucun secret dans le code ni dans un prompt** : les clés Supabase sont dans `.env.local` (en local) et dans les réglages de Vercel (en ligne). `.env.local` est listé dans `.gitignore`.
 - **Clé publique vs clé secrète** : seule la clé publique (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, nouveau nom de l'ancienne « anon key ») est utilisée. La clé `service_role` ne doit jamais apparaître dans le code du navigateur ni sur GitHub.
 - **Accès Admin protégé** :
-  - toutes les routes `/admin` (sauf `/admin/login`) redirigent vers la page de connexion si l'utilisatrice n'est pas connectée ;
+  - **adresse personnalisée** (validée le 04/12/2026) : l'Admin n'est servi qu'à l'adresse de la variable `ADMIN_PATH` (jamais écrite dans le code ni dans `robots.txt`) ; `/admin` répond 404 ; tous les liens et redirections de l'Admin passent par `adminHref()` (serveur) ou `useAdminHref()` (navigateur) ;
+  - **4 échecs de connexion → 5 minutes de blocage** pour l'appareil concerné (empreinte SHA-256 de l'IP, table `tentatives_connexion` sans accès direct, fonctions SQL `connexion_bloquee`, `enregistrer_echec_connexion`, `reinitialiser_tentatives_connexion` — cette dernière réservée à l'admin connectée) ;
+  - toutes les pages de l'Admin (sauf la connexion) redirigent vers la page de connexion si l'utilisatrice n'est pas connectée ;
   - chaque action serveur de l'Admin vérifie à nouveau que l'utilisatrice est connectée avant d'agir ;
   - un seul compte administrateur, créé manuellement dans Supabase ; l'inscription publique est désactivée.
 - **Règles RLS (Row Level Security) activées sur toutes les tables** :

@@ -28,7 +28,7 @@ Tout ce qui s'affiche sur le site se modifie depuis un **espace d'administration
 - **SEO** : titre et description par page, image de partage, plan du site (`/sitemap.xml`), `robots.txt`, balises `hreflang`.
 - **Accessibilité** : navigation au clavier, lien « Aller au contenu », textes alternatifs, contrastes, animations réduites si demandé.
 
-### Espace d'administration (`/admin`)
+### Espace d'administration (adresse personnalisée)
 
 Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rôle `admin`). Un tableau de bord et 14 modules :
 
@@ -43,7 +43,7 @@ Accès réservé à l'administratrice (connexion par e-mail et mot de passe, rô
 | Contact et réseaux | E-mail, WhatsApp, réseaux sociaux |
 | CV | Envoi, remplacement, **activation / désactivation** (sans supprimer le fichier) ou suppression du CV en PDF |
 | Certifications | Intitulé, organisme, date d'obtention, lien de vérification, attestation (privée ou consultable), affichage sur le portfolio, ordre |
-| Mes ressources (privé) | Supports de cours et documents (50 Mo), liens externes (YouTube, articles, tutoriels, formations), classés par module, thématique et compétence ; recherche et filtres |
+| Mes ressources (privé) | Supports de cours et documents (50 Mo), liens externes (YouTube, articles, tutoriels, formations), classés par module, thématique et compétence ; **tableau triable** (titre, type, date), recherche et filtres (cartes sur mobile) |
 | Apparence | Couleur principale, polices, thème par défaut (parmi des choix validés) |
 | SEO | Titre et description du site, image de partage, avec aperçus Google et réseaux sociaux |
 | Maintenance | Activation, titre et message (FR / EN), date de retour, aperçu en direct |
@@ -89,7 +89,7 @@ La traduction utilise la méthode intégrée à Next.js 16 (deux dictionnaires),
     │   ├── i18n/            Dictionnaires fr.ts et en.ts
     │   ├── supabase/        Connexion à Supabase
     │   └── validations/     Schémas Zod
-    └── proxy.ts             Protection des pages /admin
+    └── proxy.ts             Protection de l'Admin, servi à l'adresse personnalisée ADMIN_PATH (/admin → 404)
 ```
 
 Le détail des conventions est dans [`REGLES_PROJET.md`](REGLES_PROJET.md) ; le design dans [`REGLES_DESIGN.md`](REGLES_DESIGN.md).
@@ -123,7 +123,7 @@ Prérequis : Node.js, un compte Supabase.
 5. **Lancer le site**
 
    ```bash
-   npm run dev     # site sur http://localhost:3000, Admin sur http://localhost:3000/admin
+   npm run dev     # site sur http://localhost:3000, Admin sur http://localhost:3000/<ADMIN_PATH> (ou /admin si ADMIN_PATH est vide)
    npm run lint    # vérification du code
    npm run build   # construction de la version de production
    ```
@@ -162,7 +162,7 @@ Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-t
 
 | Domaine | Résultat | Rapport |
 |---|---|---|
-| Sécurité | **117 tests réussis sur 117** : règles RLS, accès Admin (4 verrous), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
+| Sécurité | **133 tests réussis sur 133** : règles RLS, accès Admin (4 verrous, adresse personnalisée, blocage après 4 échecs de connexion), envoi de fichiers (contenu vérifié), injection de code, secrets (historique GitHub et navigateur), dépendances (`npm audit` : 0 faille), en-têtes HTTP, audit Supabase | [`docs/rapport-securite.md`](docs/rapport-securite.md) |
 | Performance et qualité (Lighthouse) | Performance **94 à 100**, Accessibilité, Bonnes pratiques et SEO **100**, sur mobile et ordinateur | [`docs/rapport-lighthouse.md`](docs/rapport-lighthouse.md) |
 | Tests en production | **25 tests réussis sur 25** : 196 liens, 4 tailles d'écran, clavier, Admin en ligne, CV, vrai téléphone | [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md) |
 

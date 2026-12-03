@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
 import { AdminNavList } from "@/components/admin/AdminNavList";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
+import { adminHref } from "@/lib/admin-path";
 
 type AdminShellProps = {
   siteName: string;
@@ -25,7 +26,7 @@ export function AdminShell({ siteName, unreadMessages, children }: AdminShellPro
 
       {/* Menu latéral : fixe à gauche sur ordinateur */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r bg-card px-4 pb-6 text-card-foreground lg:flex">
-        <Link href="/admin" className="flex h-20 items-center font-heading text-xl text-foreground no-underline">
+        <Link href={adminHref()} className="flex h-20 items-center font-heading text-xl text-foreground no-underline">
           {siteName} <span className="ml-1 text-highlight">· Admin</span>
         </Link>
         <AdminNavList unreadMessages={unreadMessages} />

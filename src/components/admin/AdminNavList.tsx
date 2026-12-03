@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { ADMIN_NAV } from "@/components/admin/admin-nav";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { signOut } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +17,10 @@ type AdminNavListProps = {
 // Liste des liens du menu Admin, partagée entre le menu fixe (ordinateur) et le panneau (mobile)
 export function AdminNavList({ unreadMessages, onNavigate }: AdminNavListProps) {
   const pathname = usePathname();
+  const adminHref = useAdminHref();
+  const home = adminHref();
 
-  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === home ? pathname === home : pathname.startsWith(href));
 
   return (
     <nav aria-label="Menu de l'administration" className="flex flex-1 flex-col gap-6">
@@ -30,13 +33,14 @@ export function AdminNavList({ unreadMessages, onNavigate }: AdminNavListProps) 
           )}
           <ul className="space-y-1">
             {group.items.map((item) => {
-              const active = isActive(item.href);
+              const href = adminHref(item.path);
+              const active = isActive(href);
               const Icon = item.icon;
-              const showBadge = item.href === "/admin/messages" && unreadMessages > 0;
+              const showBadge = item.path === "/messages" && unreadMessages > 0;
               return (
-                <li key={item.href}>
+                <li key={item.path || "accueil"}>
                   <Link
-                    href={item.href}
+                    href={href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(

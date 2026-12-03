@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BookOpen,
   ExternalLink,
   FileSpreadsheet,
@@ -24,6 +27,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { FIELD_CLASS, FieldError, FormStatus, TextField } from "@/components/admin/forms/fields";
 import { ConfirmDeleteButton } from "@/components/admin/forms/list-controls";
 import { useAdminAction } from "@/components/admin/forms/use-admin-action";
@@ -86,6 +90,46 @@ function resourceIcon(resource: AdminResource): LucideIcon {
   if (kind === "PowerPoint") return Presentation;
   if (kind === "Image") return ImageIcon;
   return FileText;
+}
+
+// Libellé du type affiché dans le tableau (« PDF », « Vidéo »…)
+function typeLabel(resource: AdminResource): string {
+  if (resource.type === "lien") return LINK_CATEGORY_LABELS[resource.categorie_lien ?? "autre"];
+  return RESOURCE_MIME_TYPES[resource.fichier_type ?? ""] ?? "Fichier";
+}
+
+type SortColumn = "titre" | "type" | "date";
+type SortState = { column: SortColumn; direction: "asc" | "desc" };
+
+// En-tête de colonne cliquable : trie le tableau, annoncé aux lecteurs d'écran (aria-sort)
+function SortableHeader({
+  label,
+  column,
+  sort,
+  onSort,
+}: {
+  label: string;
+  column: SortColumn;
+  sort: SortState;
+  onSort: (column: SortColumn) => void;
+}) {
+  const active = sort.column === column;
+  const Arrow = !active ? ArrowUpDown : sort.direction === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th scope="col" aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"} className="px-1 py-1 font-medium">
+      <button
+        type="button"
+        onClick={() => onSort(column)}
+        className={cn(
+          "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md px-2 uppercase transition-colors duration-200 hover:bg-secondary",
+          active && "text-foreground",
+        )}
+      >
+        {label}
+        <Arrow className="size-3.5" aria-hidden="true" />
+      </button>
+    </th>
+  );
 }
 
 function toInput(resource: AdminResource): ResourceInput {
@@ -389,6 +433,7 @@ export function ResourcesManager({ ressources, competences }: { ressources: Admi
   const [filters, setFilters] = useState({ module: "", thematique: "", competence: "", type: "" });
   const { status, setStatus, pending, run } = useAdminAction();
   const router = useRouter();
+  const adminHref = useAdminHref();
 
   const competenceName = useMemo(() => new Map(competences.map((c) => [c.id, c.nom_fr])), [competences]);
   const unique = (values: (string | null)[]) =>
@@ -419,6 +464,52 @@ export function ResourcesManager({ ressources, competences }: { ressources: Admi
     router.refresh();
   };
   const filtersActive = query || Object.values(filters).some(Boolean);
+
+  // Tri du tableau : un clic sur l'en-tête trie, un second clic inverse l'ordre (par défaut : les plus récentes d'abord)
+  const [sort, setSort] = useState<SortState>({ column: "date", direction: "desc" });
+  const toggleSort = (column: SortColumn) =>
+    setSort((current) =>
+      current.column === column
+        ? { column, direction: current.direction === "asc" ? "desc" : "asc" }
+        : { column, direction: column === "date" ? "desc" : "asc" },
+    );
+  const sorted = [...shown].sort((a, b) => {
+    const factor = sort.direction === "asc" ? 1 : -1;
+    if (sort.column === "date") return factor * a.cree_le.localeCompare(b.cree_le);
+    const left = sort.column === "titre" ? a.titre : typeLabel(a);
+    const right = sort.column === "titre" ? b.titre : typeLabel(b);
+    return factor * left.localeCompare(right, "fr", { sensitivity: "base" });
+  });
+  const editingResource = typeof editing === "number" ? ressources.find((resource) => resource.id === editing) : undefined;
+
+  // Boutons Ouvrir / Modifier / Supprimer d'une ressource (tableau et cartes)
+  const renderActions = (resource: AdminResource) => (
+    <div className="flex items-center justify-end">
+      <a
+        href={adminHref(`/ressources/${resource.id}/ouvrir`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex h-11 items-center gap-1.5 rounded-full border border-primary px-3.5 text-sm font-medium text-primary no-underline transition-colors duration-200 hover:bg-secondary"
+      >
+        Ouvrir
+        <ExternalLink className="size-4" aria-hidden="true" />
+        <span className="sr-only">« {resource.titre} » (nouvel onglet)</span>
+      </a>
+      <Button variant="ghost" size="icon" aria-label={`Modifier « ${resource.titre} »`} onClick={() => open(resource.id)}>
+        <Pencil aria-hidden="true" />
+      </Button>
+      <ConfirmDeleteButton
+        itemLabel={resource.titre}
+        description={
+          resource.type === "fichier"
+            ? "La fiche et son fichier seront supprimés définitivement de votre espace privé."
+            : "La fiche sera supprimée définitivement (le site externe n'est pas concerné)."
+        }
+        disabled={pending}
+        onConfirm={() => run(() => deleteResource(resource.id))}
+      />
+    </div>
+  );
 
   const formProps = { competences, modules, thematiques, onDone: done, onCancel: () => setEditing(null) };
 
@@ -510,44 +601,102 @@ export function ResourcesManager({ ressources, competences }: { ressources: Admi
           </p>
         )}
 
+        {/* Ressource en cours de modification : formulaire au-dessus du tableau */}
+        {editingResource && (
+          <div className="mb-5">
+            <p className="mb-2 text-sm font-medium">Modifier « {editingResource.titre} »</p>
+            <ResourceForm formKey={String(editingResource.id)} initial={toInput(editingResource)} existing={editingResource} {...formProps} />
+          </div>
+        )}
+
         {ressources.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucune ressource pour l&apos;instant. Commencez par « Nouvelle ressource ».</p>
         ) : shown.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucune ressource ne correspond à votre recherche.</p>
         ) : (
-          <ul className="space-y-3">
-            {shown.map((resource) => {
-              const Icon = resourceIcon(resource);
-              const video = resource.categorie_lien === "video" ? youTubeId(resource.url) : undefined;
-              const tags = [resource.module, resource.thematique, resource.competence_id ? competenceName.get(resource.competence_id) : null].filter(
-                Boolean,
-              ) as string[];
-              return (
-                <li key={resource.id} className="rounded-xl border bg-background p-3 sm:p-4">
-                  {editing === resource.id ? (
-                    <ResourceForm formKey={String(resource.id)} initial={toInput(resource)} existing={resource} {...formProps} />
-                  ) : (
-                    <div className="flex flex-wrap items-start gap-4">
+          <>
+            {/* Ordinateur : tableau triable */}
+            <div className="hidden overflow-x-auto rounded-xl border lg:block">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">
+                  Mes ressources : {sorted.length} résultat{sorted.length > 1 ? "s" : ""}. Cliquez sur un en-tête Titre, Type ou Date pour trier.
+                </caption>
+                <thead className="bg-secondary/60 text-xs tracking-[0.04em] text-secondary-foreground uppercase">
+                  <tr>
+                    <SortableHeader label="Titre" column="titre" sort={sort} onSort={toggleSort} />
+                    <SortableHeader label="Type" column="type" sort={sort} onSort={toggleSort} />
+                    <th scope="col" className="px-3 py-2.5 font-medium">Module</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Thématique</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Compétence</th>
+                    <SortableHeader label="Ajoutée le" column="date" sort={sort} onSort={toggleSort} />
+                    <th scope="col" className="px-3 py-2.5 text-right font-medium">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {sorted.map((resource) => {
+                    const Icon = resourceIcon(resource);
+                    return (
+                      <tr key={resource.id} className={cn("align-top transition-colors duration-200 hover:bg-secondary/30", editing === resource.id && "bg-secondary/40")}>
+                        <td className="max-w-[18rem] px-3 py-3">
+                          <p className="font-medium text-foreground">{resource.titre}</p>
+                          {resource.description && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{resource.description}</p>}
+                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2">
+                            <Icon className="size-4 text-highlight" aria-hidden="true" />
+                            {typeLabel(resource)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-muted-foreground">{resource.module ?? "—"}</td>
+                        <td className="px-3 py-3 text-muted-foreground">{resource.thematique ?? "—"}</td>
+                        <td className="px-3 py-3 text-muted-foreground">
+                          {resource.competence_id ? (competenceName.get(resource.competence_id) ?? "—") : "—"}
+                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">
+                          {formatDate(resource.cree_le)}
+                          {resource.fichier_taille ? <span className="block text-xs">{formatSize(resource.fichier_taille)}</span> : null}
+                        </td>
+                        <td className="px-3 py-2">
+                          {renderActions(resource)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Téléphone et tablette : cartes compactes */}
+            <ul className="space-y-3 lg:hidden">
+              {sorted.map((resource) => {
+                const Icon = resourceIcon(resource);
+                const video = resource.categorie_lien === "video" ? youTubeId(resource.url) : undefined;
+                const tags = [resource.module, resource.thematique, resource.competence_id ? competenceName.get(resource.competence_id) : null].filter(
+                  Boolean,
+                ) as string[];
+                return (
+                  <li key={resource.id} className="rounded-xl border bg-background p-3 sm:p-4">
+                    <div className="flex items-start gap-3">
                       {video ? (
                         // eslint-disable-next-line @next/next/no-img-element -- miniature YouTube, espace Admin uniquement
                         <img
                           src={`https://i.ytimg.com/vi/${encodeURIComponent(video)}/mqdefault.jpg`}
                           alt=""
                           loading="lazy"
-                          className="aspect-video w-28 shrink-0 rounded-lg object-cover"
+                          className="aspect-video w-24 shrink-0 rounded-lg object-cover"
                         />
                       ) : (
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-highlight">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-highlight">
                           <Icon className="size-5" aria-hidden="true" />
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{resource.titre}</p>
                         <p className="text-xs text-muted-foreground">
-                          {resource.type === "lien"
-                            ? LINK_CATEGORY_LABELS[resource.categorie_lien ?? "autre"]
-                            : `${RESOURCE_MIME_TYPES[resource.fichier_type ?? ""] ?? "Fichier"}${resource.fichier_taille ? ` · ${formatSize(resource.fichier_taille)}` : ""}`}
-                          {" · "}ajoutée le {formatDate(resource.cree_le)}
+                          {typeLabel(resource)}
+                          {resource.fichier_taille ? ` · ${formatSize(resource.fichier_taille)}` : ""} · {formatDate(resource.cree_le)}
                         </p>
                         {tags.length > 0 && (
                           <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Classement">
@@ -558,39 +707,16 @@ export function ResourcesManager({ ressources, competences }: { ressources: Admi
                             ))}
                           </ul>
                         )}
-                        {resource.description && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{resource.description}</p>}
-                      </div>
-                      <div className="flex items-center">
-                        <a
-                          href={`/admin/ressources/${resource.id}/ouvrir`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-11 items-center gap-2 rounded-full border border-primary px-4 text-sm font-medium text-primary no-underline transition-colors duration-200 hover:bg-secondary"
-                        >
-                          Ouvrir
-                          <ExternalLink className="size-4" aria-hidden="true" />
-                          <span className="sr-only">« {resource.titre} » (nouvel onglet)</span>
-                        </a>
-                        <Button variant="ghost" size="icon" aria-label={`Modifier « ${resource.titre} »`} onClick={() => open(resource.id)}>
-                          <Pencil aria-hidden="true" />
-                        </Button>
-                        <ConfirmDeleteButton
-                          itemLabel={resource.titre}
-                          description={
-                            resource.type === "fichier"
-                              ? "La fiche et son fichier seront supprimés définitivement de votre espace privé."
-                              : "La fiche sera supprimée définitivement (le site externe n'est pas concerné)."
-                          }
-                          disabled={pending}
-                          onConfirm={() => run(() => deleteResource(resource.id))}
-                        />
                       </div>
                     </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                    <div className="mt-2 flex justify-end">
+                      {renderActions(resource)}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </section>
 
