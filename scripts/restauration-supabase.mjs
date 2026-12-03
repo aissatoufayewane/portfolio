@@ -11,7 +11,7 @@
 //     Il s'arrête tout seul si le projet contient déjà un profil (protection contre une mauvaise cible).
 //
 // Étape 2 — renvoyer les fichiers dans le stockage du nouveau projet (connexion admin du NOUVEAU projet) :
-//   node scripts/restauration-supabase.mjs fichiers "<dossier de sauvegarde>" "<adresse du NOUVEAU projet>" "<clé publique du NOUVEAU projet>"
+//   node scripts/restauration-supabase.mjs fichiers "<dossier de sauvegarde>" "<adresse du NOUVEAU projet>" "<clé publique OU chemin du .env.local du NOUVEAU projet>"
 //
 // Voir docs/restauration.md pour la procédure complète.
 // =====================================================================
@@ -150,9 +150,21 @@ async function listLocalFiles(folder) {
   return entries.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath ?? entry.path, entry.name));
 }
 
-async function uploadFiles(backupFolder, targetUrl, publishableKey) {
-  await checkTarget(targetUrl);
-  if (!publishableKey) fail("Indiquez la clé publique (publishable key) du NOUVEAU projet.");
+// La clé publique peut être donnée directement, ou lue dans le fichier .env.local du nouveau projet
+// (ex. C:\dev\portfolio-test-restauration\.env.local) : elle n'a alors pas à être recopiée.
+async function resolveKey(value, targetHost) {
+  if (!value || !value.toLowerCase().endsWith(".env.local")) return value;
+  const text = await readFile(value, "utf8").catch(() => fail(`Fichier introuvable : ${value}`));
+  const read = (name) => text.match(new RegExp(`^${name}=(.*)$`, "m"))?.[1]?.trim().replace(/^["']|["']$/g, "");
+  const url = read("NEXT_PUBLIC_SUPABASE_URL");
+  if (!url || new URL(url).hostname !== targetHost) fail("Ce fichier .env.local ne correspond pas à l'adresse du nouveau projet indiquée.");
+  return read("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+}
+
+async function uploadFiles(backupFolder, targetUrl, keyOrEnvFile) {
+  const { host } = await checkTarget(targetUrl);
+  const publishableKey = await resolveKey(keyOrEnvFile, host);
+  if (!publishableKey) fail("Indiquez la clé publique (publishable key) du NOUVEAU projet, ou le chemin de son fichier .env.local.");
   const manifest = JSON.parse(await readFile(join(backupFolder, "manifeste.json"), "utf8"));
   const supabase = createClient(targetUrl, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
 

@@ -126,6 +126,8 @@ Site : `http://localhost:3000` ; Admin : `http://localhost:3000/admin`. Avant un
 
 À faire au moins une fois, puis après chaque changement important de la base. Rien ne touche le site en ligne ni le projet Supabase actuel.
 
+> **Statut au 03/12/2026** : test **reporté** sur décision d'Aissatou. Le dossier `C:\dev\portfolio-test-restauration` est déjà préparé (dépôt au tag de référence, dépendances installées, `.env.local` vide à remplir avec le projet de test). Le script a été vérifié sans base (refus de la production, génération complète du SQL), mais **la restauration n'a pas encore été exécutée sur une vraie base**.
+
 1. Créer un **second projet Supabase gratuit**, nommé par exemple `portfolio-test-restauration` (l'offre gratuite permet deux projets).
 2. Récupérer le dépôt dans `C:\dev\portfolio-test-restauration` (§1 et §2), puis `npm ci` (§3).
 3. Dans ce dossier, créer `.env.local` avec l'adresse et la clé publique du **projet de test** (pas besoin des variables Resend pour ce test).

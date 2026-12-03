@@ -5,7 +5,7 @@ export function getSupabaseEnv() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
     throw new Error(
-      "Variables Supabase manquantes : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dans .env.local (en local) ou dans les réglages Vercel (en ligne).",
+      "Variables Supabase manquantes : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dans .env.local (en local) ou dans les réglages de l'hébergeur, Vercel ou Render (en ligne).",
     );
   }
   return { url, key };
