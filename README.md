@@ -142,6 +142,20 @@ Prérequis : Node.js, un compte Supabase.
 
 Détails et vérifications : [`docs/rapport-tests-production.md`](docs/rapport-tests-production.md).
 
+### Render (hébergement de secours, validé le 03/12/2026)
+
+- Le site tourne aussi sur **Render** (Web Service Node.js, `https://portfolio-aissatou-faye.onrender.com`), configuré par [`render.yaml`](render.yaml) : `npm ci && npm run build`, puis `npm run start`. Aucune valeur secrète dans le fichier : les 5 variables se saisissent dans le tableau de bord Render.
+- `NEXT_PUBLIC_SITE_URL` doit contenir la **même adresse principale** sur Vercel et sur Render (sinon Google voit deux sites identiques).
+- Offre gratuite : mise en veille après 15 minutes sans visite. Vercel reste l'hébergement principal.
+- Détails : [`docs/migration-render.md`](docs/migration-render.md) et [`docs/rapport-migration-render.md`](docs/rapport-migration-render.md).
+
+### Sauvegarde et restauration
+
+- Sauvegarde Supabase (lecture seule, toutes les tables et tous les fichiers) : `node scripts/sauvegarde-supabase.mjs "<dossier>"` — à ranger hors de GitHub.
+- Restauration vers un **nouveau** projet Supabase (la production est refusée par le script) : [`docs/restauration.md`](docs/restauration.md).
+- Configuration complète et variables : [`docs/configuration-et-sauvegarde.md`](docs/configuration-et-sauvegarde.md).
+- Point de référence Git : tag `sauvegarde-avant-render-2026-12-03`.
+
 ---
 
 ## Sécurité, performance et tests

@@ -25,8 +25,10 @@ function oneLine(text: string): string {
 }
 
 export async function notifyNewContactMessage({ name, email, message }: ContactNotification): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_NOTIFY_EMAIL;
+  // .trim() : retire un espace ou un retour à la ligne collé par erreur avec la valeur
+  // (une clé « abîmée » fait échouer l'appel avant même son envoi)
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.CONTACT_NOTIFY_EMAIL?.trim();
 
   // Sans réglage, pas d'e-mail : le message reste visible dans l'Admin.
   if (!apiKey || !to) {
@@ -89,7 +91,15 @@ Le message est aussi enregistré dans l'Admin, rubrique Messages.`;
       // On note seulement le code d'erreur : jamais la clé ni le contenu du message
       console.error(`[Contact] Envoi de la notification e-mail refusé par Resend (code ${response.status})`);
     }
-  } catch {
-    console.error("[Contact] Service d'envoi d'e-mails injoignable");
+  } catch (error) {
+    // Diagnostic SANS secret : la clé est masquée dans les messages, et on ne décrit que sa FORME
+    // (longueur, préfixe « re_ », caractères autorisés dans un en-tête HTTP).
+    const mask = (text: unknown) => String(text ?? "").split(apiKey).join("***").slice(0, 200);
+    const err = error as { name?: string; message?: string; cause?: { name?: string; code?: string; message?: string } };
+    const keyShape = `clé : ${apiKey.length} caractères, commence par re_ : ${apiKey.startsWith("re_")}, caractères valides : ${/^[\x21-\x7e]+$/.test(apiKey)}`;
+    console.error(
+      `[Contact] Service d'envoi d'e-mails injoignable (${err?.name ?? "inconnue"} : ${mask(err?.message)}` +
+        `${err?.cause ? ` | cause : ${err.cause.name ?? ""} ${err.cause.code ?? ""} ${mask(err.cause.message)}` : ""}) — ${keyShape}`,
+    );
   }
 }

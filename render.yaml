@@ -1,0 +1,50 @@
+# =====================================================================
+# Render « Blueprint » du portfolio (https://render.com/docs/blueprint-spec)
+#
+# Un seul service : un Web Service Node.js qui lance le serveur Next.js (`next start`).
+# Le site n'est PAS un site statique : il a un proxy (/admin), des actions serveur, des routes API
+# et un cache de pages rafraîchi par l'Admin.
+#
+# Aucune valeur secrète ici : les variables marquées `sync: false` sont demandées
+# dans le tableau de bord Render à la création du service.
+# Supabase reste la base de données (aucune base n'est créée sur Render).
+# =====================================================================
+
+services:
+  - type: web
+    runtime: node
+    name: portfolio-aissatou-faye
+    # Offre gratuite pour la phase de test (le service s'endort après 15 min sans visite, réveil ≈ 1 min).
+    # Pour remplacer Vercel durablement : passer à une offre payante dans le tableau de bord.
+    plan: free
+    # Région la plus proche de Dakar parmi celles proposées par Render
+    region: frankfurt
+    # Phase de test : branche de migration. Après validation : `main`.
+    branch: migration-render
+    # Version de Node.js : fixée par `engines.node` (24.x) dans package.json
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    # Le serveur écoute automatiquement sur le port fourni par Render (variable PORT, lue par `next start`)
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    # Une seule instance : le cache des pages est propre à chaque instance (voir docs/migration-render.md)
+    numInstances: 1
+    # Délai d'arrêt : Render laisse 30 s par défaut au serveur pour terminer les envois en cours
+    # (notification e-mail via after()). Le réglage `maxShutdownDelaySeconds` n'est pas accepté
+    # en offre gratuite : à ajouter (valeur 30) seulement avec une offre payante.
+    envVars:
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Supabase (valeurs publiques par nature, mais propres au projet : saisies dans le tableau de bord)
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      # Adresse PRINCIPALE du site (la même sur Vercel et Render tant que les deux sont en ligne)
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      # Notification Gmail des messages de contact (secret)
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_NOTIFY_EMAIL
+        sync: false
