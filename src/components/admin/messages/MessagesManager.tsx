@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Inbox, Mail, MailOpen, Reply } from "lucide-react";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { FormStatus } from "@/components/admin/forms/fields";
 import { ConfirmDeleteButton } from "@/components/admin/forms/list-controls";
 import { useAdminAction } from "@/components/admin/forms/use-admin-action";
@@ -16,12 +17,13 @@ type Message = AdminMessage & { when: string; fullDate: string };
 const FILTER_LABELS: Record<MessageFilter, string> = { tous: "Tous", "non-lus": "Non lus", lus: "Lus" };
 const REPLY_SUBJECT = "Re : votre message sur mon portfolio";
 
-const pageHref = (filter: MessageFilter, page: number) => {
+// Paramètres d'adresse d'un filtre et d'une page (« ?filtre=non-lus&page=2 »)
+const pageQuery = (filter: MessageFilter, page: number) => {
   const params = new URLSearchParams();
   if (filter !== "tous") params.set("filtre", filter);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
-  return `/admin/messages${query ? `?${query}` : ""}`;
+  return query ? `?${query}` : "";
 };
 
 // Une carte de message : fermée (aperçu) ou ouverte (message complet + actions)
@@ -142,6 +144,8 @@ export function MessagesManager({
   messages: Message[];
 }) {
   const { status, pending, run } = useAdminAction();
+  const adminHref = useAdminHref();
+  const pageHref = (target: MessageFilter, targetPage: number) => `${adminHref("/messages")}${pageQuery(target, targetPage)}`;
 
   return (
     <div className="space-y-5">

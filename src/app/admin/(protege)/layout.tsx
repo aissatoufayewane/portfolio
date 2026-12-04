@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { adminHref } from "@/lib/admin-path";
 import { hasAdminRole } from "@/lib/auth/admin";
 import { getUnreadMessagesCount } from "@/lib/data/admin";
 import { getSiteIdentity } from "@/lib/data/site";
@@ -16,7 +17,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
   const { data } = await supabase.auth.getClaims();
 
   if (!hasAdminRole(data?.claims)) {
-    redirect("/admin/login");
+    redirect(adminHref("/login"));
   }
 
   const [identity, unreadMessages] = await Promise.all([getSiteIdentity(), getUnreadMessagesCount()]);

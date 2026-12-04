@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { adminHref } from "@/lib/admin-path";
 import { AdminAccessError, requireAdmin } from "@/lib/auth/require-admin";
 
 // Ouvre l'attestation d'une certification depuis l'Admin (session admin vérifiée, lien temporaire de 5 minutes)
@@ -14,7 +15,7 @@ export async function GET(request: Request, { params }: RouteContext<"/admin/cer
     if (error || !signed) return new NextResponse("Attestation momentanément indisponible.", { status: 502 });
     return NextResponse.redirect(signed.signedUrl, 302);
   } catch (error) {
-    if (error instanceof AdminAccessError) return NextResponse.redirect(new URL("/admin/login", request.url), 302);
+    if (error instanceof AdminAccessError) return NextResponse.redirect(new URL(adminHref("/login"), request.url), 302);
     console.error("[Admin] Ouverture d'attestation", error);
     return new NextResponse("Attestation momentanément indisponible.", { status: 500 });
   }

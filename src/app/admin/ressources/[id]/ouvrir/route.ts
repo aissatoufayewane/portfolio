@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { adminHref } from "@/lib/admin-path";
 import { AdminAccessError, requireAdmin } from "@/lib/auth/require-admin";
 
 // Ouvre une ressource privée : vérifie la session admin, puis redirige vers
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: RouteContext<"/admin/res
     if (error || !signed) return new NextResponse("Fichier momentanément indisponible.", { status: 502 });
     return NextResponse.redirect(signed.signedUrl, 302);
   } catch (error) {
-    if (error instanceof AdminAccessError) return NextResponse.redirect(new URL("/admin/login", request.url), 302);
+    if (error instanceof AdminAccessError) return NextResponse.redirect(new URL(adminHref("/login"), request.url), 302);
     console.error("[Admin] Ouverture de ressource", error);
     return new NextResponse("Ressource momentanément indisponible.", { status: 500 });
   }

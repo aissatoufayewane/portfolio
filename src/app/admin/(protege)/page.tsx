@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { adminHref } from "@/lib/admin-path";
 import { MaintenanceQuickToggle } from "@/components/admin/dashboard/MaintenanceQuickToggle";
 import { VisitsChart } from "@/components/admin/dashboard/VisitsChart";
 import { getDashboardStats, getMaintenanceForAdmin, getVisitStats } from "@/lib/data/admin";
@@ -57,9 +58,9 @@ function StatCard({
 }
 
 const SHORTCUTS = [
-  { href: "/admin/projets", label: "Ajouter un projet", icon: Plus },
-  { href: "/admin/profil", label: "Modifier mon profil", icon: UserRound },
-  { href: "/admin/cv", label: "Remplacer mon CV", icon: FileUp },
+  { href: adminHref("/projets"), label: "Ajouter un projet", icon: Plus },
+  { href: adminHref("/profil"), label: "Modifier mon profil", icon: UserRound },
+  { href: adminHref("/cv"), label: "Remplacer mon CV", icon: FileUp },
 ];
 
 // Format de date lisible : « 28 nov. 2026, 14:05 » (heure de Dakar)
@@ -141,21 +142,21 @@ export default async function AdminDashboardPage() {
             value={stats.publishedProjects}
             detail={`${stats.hiddenProjects} masqué${stats.hiddenProjects > 1 ? "s" : ""}`}
             icon={FolderKanban}
-            href="/admin/projets"
+            href={adminHref("/projets")}
           />
           <StatCard
             label="Messages non lus"
             value={stats.unreadMessages}
             detail={`${stats.totalMessages} au total`}
             icon={Inbox}
-            href="/admin/messages"
+            href={adminHref("/messages")}
           />
-          <StatCard label="Compétences" value={stats.skills} icon={Sparkles} href="/admin/competences" />
+          <StatCard label="Compétences" value={stats.skills} icon={Sparkles} href={adminHref("/competences")} />
           <StatCard
             label="Expériences et formations"
             value={stats.experiences}
             icon={BriefcaseBusiness}
-            href="/admin/experiences"
+            href={adminHref("/experiences")}
           />
         </div>
       </section>
@@ -166,7 +167,7 @@ export default async function AdminDashboardPage() {
             <h2 id="titre-messages" className="text-[1.25rem] lg:text-[1.5rem]">
               Derniers messages
             </h2>
-            <Link href="/admin/messages" className="inline-flex items-center gap-1 text-sm font-medium hover:underline">
+            <Link href={adminHref("/messages")} className="inline-flex items-center gap-1 text-sm font-medium hover:underline">
               Voir tous les messages
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>

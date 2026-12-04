@@ -48,3 +48,6 @@ services:
         sync: false
       - key: CONTACT_NOTIFY_EMAIL
         sync: false
+      # Adresse personnalisée de l'Admin (sans « / »), la même que sur Vercel
+      - key: ADMIN_PATH
+        sync: false

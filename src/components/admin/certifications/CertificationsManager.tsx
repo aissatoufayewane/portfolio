@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award, ExternalLink, FileText, FileUp, LoaderCircle, Pencil, Plus, Save, ShieldCheck, Trash2, Undo2, X } from "lucide-react";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { BilingualField, FieldError, FormStatus, TextField } from "@/components/admin/forms/fields";
 import { ConfirmDeleteButton, ReorderButtons } from "@/components/admin/forms/list-controls";
 import { Toggle } from "@/components/admin/forms/Toggle";
@@ -237,6 +238,7 @@ export function CertificationsManager({ certifications }: { certifications: Admi
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const { status, setStatus, pending, run } = useAdminAction();
   const router = useRouter();
+  const adminHref = useAdminHref();
 
   const open = (key: typeof editing) => {
     setStatus(null);
@@ -285,7 +287,7 @@ export function CertificationsManager({ certifications }: { certifications: Admi
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                   {item.attestation_chemin && (
                     <a
-                      href={`/admin/certifications/${item.id}/attestation`}
+                      href={adminHref(`/certifications/${item.id}/attestation`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center gap-1 font-medium hover:underline"

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Construction, TriangleAlert } from "lucide-react";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { FormStatus } from "@/components/admin/forms/fields";
 import { Toggle } from "@/components/admin/forms/Toggle";
 import { useAdminAction } from "@/components/admin/forms/use-admin-action";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 // Interrupteur rapide du mode maintenance, sur le tableau de bord (les textes se modifient dans le module Maintenance)
 export function MaintenanceQuickToggle({ active }: { active: boolean }) {
   const { status, pending, run } = useAdminAction();
+  const adminHref = useAdminHref();
 
   return (
     <section
@@ -34,7 +36,7 @@ export function MaintenanceQuickToggle({ active }: { active: boolean }) {
             {active
               ? "Activé : les visiteurs voient la page de maintenance. L'Admin reste accessible."
               : "Désactivé : le site est ouvert normalement aux visiteurs."}{" "}
-            <Link href="/admin/maintenance" className="font-medium hover:underline">
+            <Link href={adminHref("/maintenance")} className="font-medium hover:underline">
               Modifier la page
             </Link>
           </p>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ExternalLink, Pencil, Plus, Star } from "lucide-react";
+import { useAdminHref } from "@/components/admin/AdminPathProvider";
 import { FormStatus } from "@/components/admin/forms/fields";
 import { ConfirmDeleteButton, ReorderButtons } from "@/components/admin/forms/list-controls";
 import { Toggle } from "@/components/admin/forms/Toggle";
@@ -13,12 +14,13 @@ import { cn } from "@/lib/utils";
 
 // Liste de tous les projets : statut, interrupteurs rapides, ordre, modification, suppression
 export function ProjectsList({ projets }: { projets: AdminProjetSummary[] }) {
+  const adminHref = useAdminHref();
   const { status, pending, run } = useAdminAction();
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Link href="/admin/projets/nouveau" className={cn(buttonVariants(), "no-underline")}>
+        <Link href={adminHref("/projets/nouveau")} className={cn(buttonVariants(), "no-underline")}>
           <Plus data-icon="inline-start" aria-hidden="true" />
           Nouveau projet
         </Link>
@@ -81,7 +83,7 @@ export function ProjectsList({ projets }: { projets: AdminProjetSummary[] }) {
                   onMove={(direction) => run(() => moveProject(projet.id, direction))}
                 />
                 <Link
-                  href={`/admin/projets/${projet.id}`}
+                  href={adminHref(`/projets/${projet.id}`)}
                   aria-label={`Modifier « ${projet.titre_fr} »`}
                   className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "no-underline")}
                 >
