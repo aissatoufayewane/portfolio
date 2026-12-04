@@ -19,8 +19,9 @@ services:
     plan: free
     # Région la plus proche de Dakar parmi celles proposées par Render
     region: frankfurt
-    # Phase de test : branche de migration. Après validation : `main`.
-    branch: migration-render
+    # Branche suivie : `main`, comme Vercel (depuis le 04/12/2026 ; avant : `migration-render`, branche de test).
+    # Render reçoit ainsi les mêmes mises à jour et protections que le site principal.
+    branch: main
     # Version de Node.js : fixée par `engines.node` (24.x) dans package.json
     buildCommand: npm ci && npm run build
     startCommand: npm run start
