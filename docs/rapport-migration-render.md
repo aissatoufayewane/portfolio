@@ -60,7 +60,7 @@ Aucune modification d'architecture ni de la base de données.
 |---|---|---|
 | Service | Projet `aissatoufaye` | Web Service `portfolio-aissatou-faye` (Blueprint `portfolio`) |
 | Adresse | `https://aissatoufaye.vercel.app` | `https://portfolio-aissatou-faye.onrender.com` |
-| Branche déployée | `main` | `migration-render` |
+| Branche déployée | `main` | `migration-render` pendant le test, puis **`main`** depuis le 04/12/2026 |
 | Offre | Hobby | **Free** (0,1 CPU, 512 Mo, mise en veille après 15 min) |
 | Région | Par défaut | Frankfurt |
 | Variables | Supabase (2), Resend (2) | Supabase (2), Resend (2), `NEXT_PUBLIC_SITE_URL` = `https://aissatoufaye.vercel.app` (adresse principale) |

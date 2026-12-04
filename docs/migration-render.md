@@ -48,7 +48,7 @@ Aucun changement d'architecture, aucune modification de la base Supabase.
 2. **Adresse principale (SEO)** : tant que les deux sites sont en ligne, mettre la **même** `NEXT_PUBLIC_SITE_URL` sur Vercel et Render (l'adresse que Google doit retenir), sinon Google voit deux sites identiques.
 3. **Disque éphémère** : effacé à chaque redémarrage ; sans conséquence ici (aucun fichier n'est écrit sur le serveur : tout est dans Supabase ; les pages en cache se recréent seules).
 4. **Ports bloqués sur l'offre gratuite** (25, 465, 587) : sans conséquence, Resend est appelé par son API (HTTPS).
-5. **Branche de test** : `render.yaml` vise `migration-render` ; après validation, la changer en `main`.
+5. **Branche suivie** : `render.yaml` visait `migration-render` pendant le test ; **depuis le 04/12/2026, il vise `main`**, comme Vercel (même code, mêmes protections : adresse Admin personnalisée, blocage des connexions). Le Blueprint doit lui aussi pointer sur `main` (Render → Blueprint → *Settings* → *Branch*).
 6. **Prévisualisations Vercel** : chaque envoi de la branche `migration-render` sur GitHub crée aussi un déploiement de *prévisualisation* chez Vercel (adresse à part). Le site principal de Vercel n'est pas touché (il ne suit que `main`).
 
 ## 5. Étapes dans le tableau de bord Render (phase 5)
